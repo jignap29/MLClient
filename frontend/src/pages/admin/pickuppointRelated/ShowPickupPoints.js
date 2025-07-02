@@ -1,0 +1,361 @@
+
+
+// 🔼 All your imports remain same
+import React, { useEffect, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import {
+  getAllPickupPoints,
+  deletePickupPoint,
+  togglePickupPointStatus,
+  updatePickupPoint,
+} from '../../../redux/pickuppointRelated/pickupPointHandel';
+import {
+  Table, TableHead, TableBody, TableRow, TableCell, CircularProgress,
+  Dialog, DialogTitle, DialogContent, IconButton, Button, TextField, Box, Grid,
+  Switch, DialogActions, Snackbar, Alert
+} from '@mui/material';
+// ✅ Snackbar & Alert added
+
+import styled from 'styled-components';
+import { useNavigate } from 'react-router-dom';
+import EditIcon from '@mui/icons-material/Edit';
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import DeleteIcon from '@mui/icons-material/Delete';
+import CloseIcon from '@mui/icons-material/Close';
+import PhoneIcon from '@mui/icons-material/Phone';
+import EmailIcon from '@mui/icons-material/Email';
+import LocationOnIcon from '@mui/icons-material/LocationOn';
+import PersonIcon from '@mui/icons-material/Person';
+import PlaceIcon from '@mui/icons-material/Place';
+import PinDropIcon from '@mui/icons-material/PinDrop';
+import ApartmentIcon from '@mui/icons-material/Apartment';
+import DomainIcon from '@mui/icons-material/Domain';
+import SearchIcon from "@mui/icons-material/Search";
+
+const Wrapper = styled.div`
+  padding: 20px;
+  margin-top: 20px;
+  background: white;
+  min-height: 100vh;
+`;
+
+// 🔽 SNACKBAR STATE
+const ShowPickupPoints = () => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const { pickupPoints, loading, error } = useSelector((state) => state.pickupPoint);
+
+  const [viewData, setViewData] = useState(null);
+  const [editData, setEditData] = useState(null);
+  const [deleteData, setDeleteData] = useState(null);
+  const [searchTerm, setSearchTerm] = useState('');
+
+  // ✅ Snackbar states
+  const [snackbarOpen, setSnackbarOpen] = useState(false);
+  const [snackbarMessage, setSnackbarMessage] = useState('');
+  const [snackbarSeverity, setSnackbarSeverity] = useState('success');
+
+  useEffect(() => {
+    dispatch(getAllPickupPoints());
+  }, [dispatch]);
+
+  const fieldsToRender = [
+    { label: 'Pickup Point Name', key: 'pickupPointName', icon: <DomainIcon /> },
+    { label: 'Contact Name', key: 'contactName', icon: <PersonIcon /> },
+    { label: 'Phone Number', key: 'contactNumber', icon: <PhoneIcon /> },
+    { label: 'Email', key: 'email', icon: <EmailIcon /> },
+    { label: 'Address', key: 'address', icon: <LocationOnIcon /> },
+    { label: 'Pincode', key: 'pincode', icon: <PinDropIcon /> },
+    { label: 'City', key: 'city', icon: <ApartmentIcon /> },
+    { label: 'State', key: 'state', icon: <PlaceIcon /> },
+  ];
+
+  const handleDelete = () => {
+    if (deleteData?._id) {
+      dispatch(deletePickupPoint(deleteData._id))
+        .then(() => {
+          dispatch(getAllPickupPoints());
+          setSnackbarMessage('Pickup Point deleted successfully!');
+          setSnackbarSeverity('success');
+          setSnackbarOpen(true);
+        })
+        .catch(() => {
+          setSnackbarMessage('❌ Failed to delete pickup point.');
+          setSnackbarSeverity('error');
+          setSnackbarOpen(true);
+        });
+      setDeleteData(null);
+    }
+  };
+
+  const handleUpdate = () => {
+    if (editData?._id) {
+      const updatedFields = { ...editData };
+      delete updatedFields._id;
+      dispatch(updatePickupPoint(editData._id, updatedFields))
+        .then(() => {
+          dispatch(getAllPickupPoints());
+          setSnackbarMessage('Pickup Point updated successfully!');
+          setSnackbarSeverity('success');
+          setSnackbarOpen(true);
+        })
+        .catch(() => {
+          setSnackbarMessage('❌ Failed to update pickup point.');
+          setSnackbarSeverity('error');
+          setSnackbarOpen(true);
+        });
+      setEditData(null);
+    }
+  };
+
+  const handleStatusToggle = (id) => {
+    dispatch(togglePickupPointStatus(id));
+  };
+
+  const handleSnackbarClose = (_, reason) => {
+    if (reason === 'clickaway') return;
+    setSnackbarOpen(false);
+  };
+
+  const filteredPickupPoints = pickupPoints.filter((item) =>
+    item.pickupPointName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    item.contactName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    item.contactNumber?.toString().includes(searchTerm) ||
+    item.address?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    item.city?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    item.state?.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  return (
+    <Wrapper>
+      <Header>
+        <h2>📍 Pickup Points</h2>
+        <SearchBarWrapper>
+          <SearchIconStyled />
+          <SearchInput
+            type="text"
+            placeholder="Search by pickup point, contact...."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+        </SearchBarWrapper>
+        <AddButton onClick={() => navigate('/Admin/addpickuppoint')}>+ Add Pickup Point</AddButton>
+      </Header>
+
+      {loading ? (
+        <LoaderContainer><CircularProgress /></LoaderContainer>
+      ) : error ? (
+        <p style={{ color: 'red' }}>{error}</p>
+      ) : (
+        <StyledTable>
+          <TableHead>
+            <TableRow>
+              <TableCell>Pickup Point</TableCell>
+              <TableCell>Contact</TableCell>
+              <TableCell>Location</TableCell>
+              <TableCell>Address Type</TableCell>
+              <TableCell>Status</TableCell>
+              <TableCell>Actions</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {filteredPickupPoints.map((item) => (
+              <TableRow key={item._id}>
+                <TableCell>{item.pickupPointName}</TableCell>
+                <TableCell>{item.contactName} ({item.contactNumber})</TableCell>
+                <TableCell>{item.address}</TableCell>
+                <TableCell>{item.addressType}</TableCell>
+                <TableCell>
+                  <Switch
+                    checked={item.status}
+                    color="primary"
+                    onChange={() => handleStatusToggle(item._id)}
+                  />
+                </TableCell>
+                <TableCell>
+                  <IconBox>
+                    <VisibilityIcon style={{ color: '#1976d2', cursor: 'pointer' }} onClick={() => setViewData(item)} />
+                    <EditIcon style={{ color: '#9c27b0', cursor: 'pointer' }} onClick={() => setEditData(item)} />
+                    <DeleteIcon style={{ color: '#d32f2f', cursor: 'pointer' }} onClick={() => setDeleteData(item)} />
+                  </IconBox>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </StyledTable>
+      )}
+
+      {/* View Dialog */}
+      <Dialog open={!!viewData} onClose={() => setViewData(null)} fullWidth maxWidth="sm">
+        <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          PICKUP POINT DETAILS
+          <IconButton onClick={() => setViewData(null)}><CloseIcon /></IconButton>
+        </DialogTitle>
+        <DialogContent dividers>
+          {viewData && (
+            <Grid container spacing={2}>
+              {fieldsToRender.map(({ label, key, icon }) => (
+                <Grid item xs={12} sm={6} key={key}>
+                  <Box display="flex" flexDirection="column">
+                    <Box display="flex" alignItems="center" fontWeight="bold">{icon}&nbsp;{label}</Box>
+                    <Box color="text.secondary">{viewData[key]}</Box>
+                  </Box>
+                </Grid>
+              ))}
+            </Grid>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Dialog */}
+      <Dialog open={!!editData} onClose={() => setEditData(null)} fullWidth maxWidth="sm">
+        <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          Edit Pickup Point
+          <IconButton onClick={() => setEditData(null)}><CloseIcon /></IconButton>
+        </DialogTitle>
+        <DialogContent dividers>
+          {editData && (
+            <Box display="flex" flexDirection="column" gap={2}>
+              {fieldsToRender.map(({ key, label }) => (
+                <TextField
+                  key={key}
+                  label={label}
+                  value={editData[key]}
+                  onChange={(e) => setEditData({ ...editData, [key]: e.target.value })}
+                  fullWidth
+                />
+              ))}
+              <Button variant="contained" color="primary" onClick={handleUpdate}>
+                Save
+              </Button>
+            </Box>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={!!deleteData} onClose={() => setDeleteData(null)}>
+        <DialogTitle>Confirm Delete</DialogTitle>
+        <DialogContent>Are you sure you want to delete this pickup point?</DialogContent>
+        <DialogActions>
+          <Button onClick={() => setDeleteData(null)} sx={{ color: '#1976d2' }}>
+            Cancel
+          </Button>
+          <Button onClick={handleDelete} variant="contained" sx={{ backgroundColor: '#d32f2f' }}>
+            Delete
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* ✅ Snackbar */}
+      <Snackbar
+        open={snackbarOpen}
+        autoHideDuration={6000}
+        onClose={handleSnackbarClose}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+      >
+        <Alert
+          onClose={handleSnackbarClose}
+          severity={snackbarSeverity}
+          variant="standard"
+          sx={{
+            width: '100%',
+            fontWeight: 500,
+            fontSize: '1rem',
+            backgroundColor: snackbarSeverity === 'success' ? 'green' : '#d32f2f',
+            color: 'white',
+            borderRadius: '8px',
+            boxShadow: '0px 4px 12px rgba(0,0,0,0.2)',
+            padding: '0 16px',
+          }}
+          icon={false}
+        >
+          {snackbarMessage}
+        </Alert>
+      </Snackbar>
+    </Wrapper>
+  );
+};
+
+export default ShowPickupPoints;
+
+// 🔻 Styled components below remain unchanged
+const SearchBarWrapper = styled.div`
+  position: relative;
+  margin-bottom: 20px;
+  width: 100%;
+  max-width: 400px;
+`;
+
+const SearchIconStyled = styled(SearchIcon)`
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  transform: translateY(-50%);
+  color: #339af0;
+  font-size: 20px;
+`;
+
+const SearchInput = styled.input`
+  width: 100%;
+  padding: 10px 12px 10px 38px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 14px;
+  &:focus {
+    outline: none;
+    border-color: #339af0;
+  }
+`;
+
+const Header = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+`;
+
+const AddButton = styled.button`
+  padding: 8px 16px;
+  background-color: #1976d2;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+`;
+
+const StyledTable = styled(Table)`
+  width: 100%;
+  background: white;
+  border-radius: 10px;
+  margin-top: 30px;
+  overflow: hidden;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+
+  th, td {
+    padding: 14px 20px;
+    text-align: left;
+    font-size: 14px;
+  }
+
+  th {
+    background-color: #f1f3f5;
+    font-weight: 600;
+  }
+
+  tr:hover {
+    background-color: #f8f9fa;
+  }
+`;
+
+const LoaderContainer = styled.div`
+  display: flex;
+  justify-content: center;
+  padding: 40px;
+`;
+
+const IconBox = styled(Box)`
+  display: flex;
+  gap: 10px;
+`;
+
