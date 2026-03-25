@@ -16,6 +16,7 @@ import {
   CardContent,
   Autocomplete,
   Grid,
+  FormHelperText,
 } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import styled from "styled-components";
@@ -31,6 +32,7 @@ const WeightReconciliation = () => {
   const [extraWeightKg, setExtraWeightKg] = useState("");
   const [message, setMessage] = useState("");
   const [status, setStatus] = useState("");
+  const [errors, setErrors] = useState({});
 
   useEffect(() => {
     dispatch(getAllOrders());
@@ -40,6 +42,11 @@ const WeightReconciliation = () => {
     if (result?.message) {
       setMessage(result.message);
       setStatus("success");
+      setErrors({});
+      setTimeout(() => {
+        dispatch(clearResult());
+        navigate("/Admin/ShowExtraWeight");
+      }, 1500);
     } else if (error) {
       setMessage(error);
       setStatus("error");
@@ -47,14 +54,22 @@ const WeightReconciliation = () => {
       setMessage("");
       setStatus("");
     }
-  }, [result, error]);
+  }, [result, error, dispatch, navigate]);
 
   const filteredOrders = orders.filter(
     (o) => o.status === "pending" || o.status === "readytoship"
   );
 
+  const validate = () => {
+    const newErrors = {};
+    if (!orderId) newErrors.orderId = "Order ID is required";
+    if (!extraWeightKg) newErrors.extraWeightKg = "Extra weight is required";
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
   const handleSubmit = () => {
-    if (!orderId || !extraWeightKg) return;
+    if (!validate()) return;
     dispatch(calculateExtraCharge(orderId, parseFloat(extraWeightKg)));
   };
 
@@ -70,23 +85,43 @@ const WeightReconciliation = () => {
           Weight Reconciliation
         </Typography>
 
-        <Autocomplete
-          options={filteredOrders}
-          getOptionLabel={(option) => option.orderId}
-          renderInput={(params) => (
-            <TextField {...params} label="Select Order ID" margin="normal" />
-          )}
-          onChange={(e, value) => setOrderId(value ? value.orderId : "")}
-        />
+        <InputGroup>
+  <Label htmlFor="orderId">Select Order ID</Label>
+  <StyledSelect
+    id="orderId"
+    value={orderId}
+    onChange={(e) => {
+      setOrderId(e.target.value);
+      if (errors.orderId) setErrors({ ...errors, orderId: "" });
+    }}
+    hasError={!!errors.orderId}
+  >
+    <option value="">-- Select Order ID --</option>
+    {filteredOrders.map((order) => (
+      <option key={order._id} value={order.orderId}>
+        {order.orderId}
+      </option>
+    ))}
+  </StyledSelect>
+  {errors.orderId && <ErrorText>{errors.orderId}</ErrorText>}
+</InputGroup>
 
-        <TextField
-          label="Extra Weight (kg)"
-          variant="outlined"
-          fullWidth
-          margin="normal"
-          value={extraWeightKg}
-          onChange={(e) => setExtraWeightKg(e.target.value)}
-        />
+
+        <InputGroup>
+  <Label htmlFor="extraWeightKg">Extra Weight (kg)</Label>
+  <StyledInput
+    id="extraWeightKg"
+    type="number"
+    value={extraWeightKg}
+    onChange={(e) => {
+      setExtraWeightKg(e.target.value);
+      if (errors.extraWeightKg) setErrors({ ...errors, extraWeightKg: "" });
+    }}
+    hasError={!!errors.extraWeightKg}
+  />
+  {errors.extraWeightKg && <ErrorText>{errors.extraWeightKg}</ErrorText>}
+</InputGroup>
+
 
         <Button
           variant="contained"
@@ -107,7 +142,9 @@ const WeightReconciliation = () => {
                 {Object.entries(result).map(([key, value]) => (
                   key !== "message" && (
                     <Grid item xs={12} sm={6} key={key}>
-                      <Typography><strong>{key.replace(/([A-Z])/g, ' $1')}:</strong> {value}</Typography>
+                      <Typography>
+                        <strong>{key.replace(/([A-Z])/g, ' $1')}:</strong> {value}
+                      </Typography>
                     </Grid>
                   )
                 ))}
@@ -137,3 +174,48 @@ const MessageText = styled.p`
   font-weight: 500;
   color: ${({ error }) => (error ? "#e03131" : "#2f9e44")};
 `;
+
+const InputGroup = styled.div`
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 20px;
+`;
+
+const Label = styled.label`
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 6px;
+  color: #495057;
+`;
+
+const StyledInput = styled.input`
+  padding: 10px 12px;
+  border: 1px solid ${({ hasError }) => (hasError ? "red" : "#ced4da")};
+  border-radius: 6px;
+  font-size: 14px;
+
+  &:focus {
+    border-color: ${({ hasError }) => (hasError ? "red" : "#339af0")};
+    outline: none;
+  }
+`;
+
+const StyledSelect = styled.select`
+  padding: 10px 12px;
+  border: 1px solid ${({ hasError }) => (hasError ? "red" : "#ced4da")};
+  border-radius: 6px;
+  font-size: 14px;
+
+  &:focus {
+    border-color: ${({ hasError }) => (hasError ? "red" : "#339af0")};
+    outline: none;
+  }
+`;
+
+const ErrorText = styled.p`
+  color: red;
+  font-size: 13px;
+  margin-top: 4px;
+`;
+
+

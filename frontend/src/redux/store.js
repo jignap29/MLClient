@@ -17,9 +17,11 @@ import { pickupPointReducer } from './pickuppointRelated/pickupPointSlice'
 import { pickupReducer } from './pickuprequestRelated/pickupSlice'
 import { reconciliationReducer } from './reconsilationRelated/reconciliationSlice'
 import rateCalculatorReducer from './rateCalculatorRelated/rateCalculatorSlice';
-
 import b2bCourierRateReducer from './b2bcourierrateRelated/b2bcourierrateSlice';
 import kycReducer from './kycRelated/kycSlice';
+import ndrReducer from './ndrRelated/ndrSlice';
+import appointmentReducer from './appointmentRelated/appointmentSlice';
+import supportReducer from "./supportTicketRelated/supportSlice";
 
 
 
@@ -44,7 +46,12 @@ const store = configureStore({
     reconciliation: reconciliationReducer,
     rateCalculator: rateCalculatorReducer,
     b2bcourierRate: b2bCourierRateReducer,
-        kyc: kycReducer,
+    kyc: kycReducer,
+    ndr: ndrReducer,
+    appointment: appointmentReducer,
+    support: supportReducer,
+
+
 
 
 

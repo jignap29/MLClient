@@ -447,9 +447,13 @@ const StyledContainer = styled.div`
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 5rem;
+  padding: 5rem 2rem;
   min-height: 100vh;
   background: #ffffff;
+
+  @media (max-width: 768px) {
+    padding: 3rem 1rem;
+  }
 `;
 
 const MessageText = styled.p`
@@ -458,7 +462,6 @@ const MessageText = styled.p`
   font-weight: 500;
   color: ${({ error }) => (error ? '#e03131' : '#2f9e44')};
 `;
-
 
 const StyledForm = styled.form`
   margin-top: 50px;
@@ -470,11 +473,21 @@ const StyledForm = styled.form`
   display: flex;
   flex-direction: column;
   margin-top: -80px;
+
+  @media (max-width: 768px) {
+    padding: 16px;
+    border-radius: 10px;
+  }
+
+  @media (max-width: 480px) {
+    margin-top: -40px;
+  }
 `;
 
 const Title = styled.h2`
   text-align: center;
   margin-bottom: 20px;
+  margin-top:30px;
   font-weight: 600;
   color: #343a40;
 `;
@@ -499,13 +512,21 @@ const InputRow = styled.div`
   flex-wrap: wrap;
   gap: 16px;
   margin-bottom: 15px;
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+  }
 `;
 
 const InputGroup = styled.div`
   flex: 1;
-  min-width: 200px;
+  min-width: 250px;
   display: flex;
   flex-direction: column;
+
+  @media (max-width: 480px) {
+    min-width: 100%;
+  }
 `;
 
 const Label = styled.label`
@@ -548,7 +569,6 @@ const StyledButton = styled.button`
     cursor: not-allowed;
   }
 `;
-
 
 const Select = styled.select`
   padding: 10px 12px;

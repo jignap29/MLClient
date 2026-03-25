@@ -1,6 +1,3 @@
-
-
-// 🔼 All your imports remain same
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import {
@@ -12,9 +9,8 @@ import {
 import {
   Table, TableHead, TableBody, TableRow, TableCell, CircularProgress,
   Dialog, DialogTitle, DialogContent, IconButton, Button, TextField, Box, Grid,
-  Switch, DialogActions, Snackbar, Alert
+  Switch, DialogActions, Snackbar, Alert, Pagination
 } from '@mui/material';
-// ✅ Snackbar & Alert added
 
 import styled from 'styled-components';
 import { useNavigate } from 'react-router-dom';
@@ -32,14 +28,7 @@ import ApartmentIcon from '@mui/icons-material/Apartment';
 import DomainIcon from '@mui/icons-material/Domain';
 import SearchIcon from "@mui/icons-material/Search";
 
-const Wrapper = styled.div`
-  padding: 20px;
-  margin-top: 20px;
-  background: white;
-  min-height: 100vh;
-`;
-
-// 🔽 SNACKBAR STATE
+// 🟦 Component unchanged
 const ShowPickupPoints = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -49,8 +38,9 @@ const ShowPickupPoints = () => {
   const [editData, setEditData] = useState(null);
   const [deleteData, setDeleteData] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 5;
 
-  // ✅ Snackbar states
   const [snackbarOpen, setSnackbarOpen] = useState(false);
   const [snackbarMessage, setSnackbarMessage] = useState('');
   const [snackbarSeverity, setSnackbarSeverity] = useState('success');
@@ -77,14 +67,15 @@ const ShowPickupPoints = () => {
           dispatch(getAllPickupPoints());
           setSnackbarMessage('Pickup Point deleted successfully!');
           setSnackbarSeverity('success');
-          setSnackbarOpen(true);
         })
         .catch(() => {
           setSnackbarMessage('❌ Failed to delete pickup point.');
           setSnackbarSeverity('error');
+        })
+        .finally(() => {
           setSnackbarOpen(true);
+          setDeleteData(null);
         });
-      setDeleteData(null);
     }
   };
 
@@ -97,14 +88,15 @@ const ShowPickupPoints = () => {
           dispatch(getAllPickupPoints());
           setSnackbarMessage('Pickup Point updated successfully!');
           setSnackbarSeverity('success');
-          setSnackbarOpen(true);
         })
         .catch(() => {
           setSnackbarMessage('❌ Failed to update pickup point.');
           setSnackbarSeverity('error');
+        })
+        .finally(() => {
           setSnackbarOpen(true);
+          setEditData(null);
         });
-      setEditData(null);
     }
   };
 
@@ -126,15 +118,21 @@ const ShowPickupPoints = () => {
     item.state?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
+  const totalPages = Math.ceil(filteredPickupPoints.length / itemsPerPage);
+  const paginatedData = filteredPickupPoints.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
+  );
+
   return (
     <Wrapper>
       <Header>
-        <h2>📍 Pickup Points</h2>
+        <h2>Pickup Points</h2>
         <SearchBarWrapper>
           <SearchIconStyled />
           <SearchInput
             type="text"
-            placeholder="Search by pickup point, contact...."
+            placeholder="Search by pickup point, contact..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
@@ -147,45 +145,71 @@ const ShowPickupPoints = () => {
       ) : error ? (
         <p style={{ color: 'red' }}>{error}</p>
       ) : (
-        <StyledTable>
-          <TableHead>
-            <TableRow>
-              <TableCell>Pickup Point</TableCell>
-              <TableCell>Contact</TableCell>
-              <TableCell>Location</TableCell>
-              <TableCell>Address Type</TableCell>
-              <TableCell>Status</TableCell>
-              <TableCell>Actions</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {filteredPickupPoints.map((item) => (
-              <TableRow key={item._id}>
-                <TableCell>{item.pickupPointName}</TableCell>
-                <TableCell>{item.contactName} ({item.contactNumber})</TableCell>
-                <TableCell>{item.address}</TableCell>
-                <TableCell>{item.addressType}</TableCell>
-                <TableCell>
-                  <Switch
-                    checked={item.status}
-                    color="primary"
-                    onChange={() => handleStatusToggle(item._id)}
-                  />
-                </TableCell>
-                <TableCell>
-                  <IconBox>
-                    <VisibilityIcon style={{ color: '#1976d2', cursor: 'pointer' }} onClick={() => setViewData(item)} />
-                    <EditIcon style={{ color: '#9c27b0', cursor: 'pointer' }} onClick={() => setEditData(item)} />
-                    <DeleteIcon style={{ color: '#d32f2f', cursor: 'pointer' }} onClick={() => setDeleteData(item)} />
-                  </IconBox>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </StyledTable>
+        <>
+          <TableContainer>
+            <StyledTable>
+              <TableHead>
+                <TableRow>
+                  <TableCell>Pickup Point</TableCell>
+                  <TableCell>Contact</TableCell>
+                  <TableCell>Location</TableCell>
+                  <TableCell>Address Type</TableCell>
+                  <TableCell>Status</TableCell>
+                  <TableCell>Actions</TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {paginatedData.map((item) => (
+                  <TableRow key={item._id}>
+                    <TableCell>{item.pickupPointName}</TableCell>
+                    <TableCell>{item.contactName} ({item.contactNumber})</TableCell>
+                    <TableCell>{item.address}</TableCell>
+                    <TableCell>{item.addressType}</TableCell>
+                    <TableCell>
+                      <Switch
+                        checked={item.status}
+                        color="primary"
+                        onChange={() => handleStatusToggle(item._id)}
+                      />
+                    </TableCell>
+                    <TableCell>
+                      <IconBox>
+                        <VisibilityIcon
+                          style={{ color: '#1976d2', cursor: 'pointer' }}
+                          onClick={() => setViewData(item)}
+                        />
+                        <EditIcon
+                          style={{ color: '#9c27b0', cursor: 'pointer' }}
+                          onClick={() => setEditData(item)}
+                        />
+                        <DeleteIcon
+                          style={{ color: '#d32f2f', cursor: 'pointer' }}
+                          onClick={() => setDeleteData(item)}
+                        />
+                      </IconBox>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </StyledTable>
+          </TableContainer>
+
+          {totalPages > 1 && (
+            <PaginationWrapper>
+              <Pagination
+                count={totalPages}
+                page={currentPage}
+                onChange={(e, value) => setCurrentPage(value)}
+                color="primary"
+                shape="rounded"
+              />
+            </PaginationWrapper>
+          )}
+        </>
       )}
 
-      {/* View Dialog */}
+
+      {/* 🔽 View Dialog */}
       <Dialog open={!!viewData} onClose={() => setViewData(null)} fullWidth maxWidth="sm">
         <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           PICKUP POINT DETAILS
@@ -207,24 +231,31 @@ const ShowPickupPoints = () => {
         </DialogContent>
       </Dialog>
 
-      {/* Edit Dialog */}
+      {/* 🔽 Edit Dialog */}
       <Dialog open={!!editData} onClose={() => setEditData(null)} fullWidth maxWidth="sm">
         <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           Edit Pickup Point
-          <IconButton onClick={() => setEditData(null)}><CloseIcon /></IconButton>
+          <IconButton onClick={() => setEditData(null)}>
+            <CloseIcon />
+          </IconButton>
         </DialogTitle>
+
         <DialogContent dividers>
           {editData && (
             <Box display="flex" flexDirection="column" gap={2}>
               {fieldsToRender.map(({ key, label }) => (
-                <TextField
-                  key={key}
-                  label={label}
-                  value={editData[key]}
-                  onChange={(e) => setEditData({ ...editData, [key]: e.target.value })}
-                  fullWidth
-                />
+                <Box key={key}>
+                  <Box sx={{ mb: 1, fontWeight: 600, fontSize: '0.9rem' }}>{label}</Box>
+                  <TextField
+                    value={editData[key]}
+                    onChange={(e) => setEditData({ ...editData, [key]: e.target.value })}
+                    fullWidth
+                    variant="outlined"
+                    label="" // ✅ no floating label
+                  />
+                </Box>
               ))}
+
               <Button variant="contained" color="primary" onClick={handleUpdate}>
                 Save
               </Button>
@@ -233,7 +264,7 @@ const ShowPickupPoints = () => {
         </DialogContent>
       </Dialog>
 
-      {/* Delete Confirmation Dialog */}
+      {/* 🔽 Delete Confirmation */}
       <Dialog open={!!deleteData} onClose={() => setDeleteData(null)}>
         <DialogTitle>Confirm Delete</DialogTitle>
         <DialogContent>Are you sure you want to delete this pickup point?</DialogContent>
@@ -247,7 +278,7 @@ const ShowPickupPoints = () => {
         </DialogActions>
       </Dialog>
 
-      {/* ✅ Snackbar */}
+      {/* 🔽 Snackbar */}
       <Snackbar
         open={snackbarOpen}
         autoHideDuration={6000}
@@ -279,12 +310,53 @@ const ShowPickupPoints = () => {
 
 export default ShowPickupPoints;
 
-// 🔻 Styled components below remain unchanged
+const Wrapper = styled.div`
+  padding: 20px;
+  background: white;
+  min-height: 100vh;
+
+  @media (max-width: 600px) {
+    padding: 10px;
+  }
+`;
+
+const Header = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+
+  h2 {
+    flex-shrink: 0;
+    margin: 0;
+    font-size: 1.5rem;
+
+    @media (max-width: 480px) {
+      font-size: 1.2rem;
+    }
+  }
+
+  @media (max-width: 770px) {
+    /* Button stays right, but wraps logic ensures it doesn't stretch full width */
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  @media (min-width: 771px) {
+    justify-content: space-between;
+  }
+`;
+
 const SearchBarWrapper = styled.div`
   position: relative;
-  margin-bottom: 20px;
-  width: 100%;
+  flex-grow: 1;
   max-width: 400px;
+
+  @media (max-width: 770px) {
+    width: 100%;
+    max-width: none;
+  }
 `;
 
 const SearchIconStyled = styled(SearchIcon)`
@@ -302,17 +374,11 @@ const SearchInput = styled.input`
   border: 1px solid #ccc;
   border-radius: 6px;
   font-size: 14px;
+
   &:focus {
     outline: none;
     border-color: #339af0;
   }
-`;
-
-const Header = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
 `;
 
 const AddButton = styled.button`
@@ -322,29 +388,16 @@ const AddButton = styled.button`
   border: none;
   border-radius: 4px;
   cursor: pointer;
-`;
+  white-space: nowrap;
+  flex-shrink: 0;
 
-const StyledTable = styled(Table)`
-  width: 100%;
-  background: white;
-  border-radius: 10px;
-  margin-top: 30px;
-  overflow: hidden;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-
-  th, td {
-    padding: 14px 20px;
-    text-align: left;
-    font-size: 14px;
+  &:hover {
+    background-color: #1565c0;
   }
 
-  th {
-    background-color: #f1f3f5;
-    font-weight: 600;
-  }
-
-  tr:hover {
-    background-color: #f8f9fa;
+  @media (max-width: 770px) {
+    width: 100%;
+    
   }
 `;
 
@@ -359,3 +412,44 @@ const IconBox = styled(Box)`
   gap: 10px;
 `;
 
+const TableContainer = styled.div`
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 10px;
+  margin-top: 20px;
+`;
+
+const StyledTable = styled(Table)`
+  min-width: 700px;
+  background: white;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+
+  th, td {
+    padding: 14px 20px;
+    text-align: left;
+    font-size: 14px;
+    white-space: nowrap;
+
+    @media (max-width: 600px) {
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+  }
+
+  th {
+    background-color: #f1f3f5;
+    font-weight: 600;
+  }
+
+  tr:hover {
+    background-color: #f8f9fa;
+  }
+`;
+
+const PaginationWrapper = styled.div`
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+`;

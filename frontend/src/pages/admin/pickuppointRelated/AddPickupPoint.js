@@ -1,222 +1,8 @@
-// import React, { useState } from "react";
-// import { useDispatch } from "react-redux";
-// import { createPickupPoint } from "../../../redux/pickuppointRelated/pickupPointHandel";
-// import {
-//   TextField,
-//   Button,
-//   Grid,
-//   Paper,
-//   Typography,
-//   Box,
-//   MenuItem,
-//   Select,
-//   InputLabel,
-//   FormControl,
-// } from "@mui/material";
-// import { useJsApiLoader, GoogleMap, Marker } from "@react-google-maps/api";
-// import { useNavigate } from "react-router-dom";
-// import { useSnackbar } from "notistack";
-
-
-// const containerStyle = {
-//   width: "100%",
-//   height: "300px",
-//   borderRadius: "8px",
-//   overflow: "hidden",
-// };
-
-// const defaultCenter = { lat: 23.0225, lng: 72.5714 };
-
-// const addressTypes = ['Office', 'Warehouse', 'Shop', 'Home', 'Other'];
-
-// const AddPickupPoint = () => {
-//   const dispatch = useDispatch();
-//   const navigate = useNavigate();
-//   const { enqueueSnackbar } = useSnackbar();
-
-//   const [formData, setFormData] = useState({
-//     pickupPointName: "",
-//     contactName: "",
-//     contactNumber: "",
-//     address: "",
-//     city: "",
-//     state: "",
-//     pincode: "",
-//     email: "",
-//     addressType: "Office",
-//     latitude: defaultCenter.lat,
-//     longitude: defaultCenter.lng,
-//   });
-
-//   const [errors, setErrors] = useState({});
-
-//   const { isLoaded } = useJsApiLoader({
-//     googleMapsApiKey: "AIzaSyDqnDBKkPCnJhlwoyLpuGSakkjUH7lfiAU",
-//   });
-
-//   const handleMapClick = (e) => {
-//     const lat = e.latLng.lat();
-//     const lng = e.latLng.lng();
-//     setFormData({ ...formData, latitude: lat, longitude: lng });
-//   };
-
-//   const validateForm = () => {
-//     const newErrors = {};
-//     Object.entries(formData).forEach(([key, value]) => {
-//       if (!value && key !== "latitude" && key !== "longitude") {
-//         newErrors[key] = "This field is required";
-//       }
-//     });
-//     setErrors(newErrors);
-//     return Object.keys(newErrors).length === 0;
-//   };
-
-//   const handleSubmit = (e) => {
-//     e.preventDefault();
-//     if (!validateForm()) return;
-
-//     dispatch(createPickupPoint(formData))
-//       .then(() => {
-//         enqueueSnackbar("Pickup point added successfully!", {
-//           variant: "success",
-//           anchorOrigin: { vertical: "bottom", horizontal: "center" },
-//           style: { backgroundColor: "green", color: "white" },
-//         });
-//         navigate("/Admin/pickuppoints");
-//       })
-//       .catch(() => {
-//         enqueueSnackbar("Failed to add pickup point!", {
-//           variant: "error",
-//         });
-//       });
-//   };
-
-//   return (
-//     <Box
-//       sx={{
-//         padding: 4,
-//         backgroundColor: "#ffffff",
-//         minHeight: "100vh",
-//         display: "flex",
-//         justifyContent: "center",
-//         alignItems: "start",
-//       }}
-//     >
-//       <Paper elevation={3} sx={{ p: 4, maxWidth: 1000, width: "100%" }}>
-//         <Typography variant="h5" sx={{ mb: 3, fontWeight: 600, color: "#343a40" }}>
-//           Add Pickup Point 📍
-//         </Typography>
-
-//         <form onSubmit={handleSubmit}>
-//           <Grid container spacing={2}>
-//             {[
-//               { name: "pickupPointName", label: "Pickup Point Name" },
-//               { name: "contactName", label: "Contact Name" },
-//               { name: "contactNumber", label: "Contact Number" },
-//               { name: "email", label: "Email" },
-//               { name: "address", label: "Address" },
-//               { name: "city", label: "City" },
-//               { name: "state", label: "State" },
-//               { name: "pincode", label: "Pincode" },
-//             ].map((field, idx) => (
-//               <Grid item xs={12} sm={6} key={idx}>
-//                 <TextField
-//                   fullWidth
-//                   label={field.label}
-//                   name={field.name}
-//                   value={formData[field.name]}
-//                   onChange={(e) =>
-//                     setFormData({ ...formData, [field.name]: e.target.value })
-//                   }
-//                   variant="outlined"
-//                   size="small"
-//                   required
-//                   error={Boolean(errors[field.name])}
-//                   helperText={errors[field.name]}
-//                 />
-//               </Grid>
-//             ))}
-
-//             <Grid item xs={12} sm={6}>
-//               <FormControl fullWidth size="small" required error={Boolean(errors.addressType)}>
-//                 <InputLabel>Address Type</InputLabel>
-//                 <Select
-//                   name="addressType"
-//                   value={formData.addressType}
-//                   label="Address Type"
-//                   onChange={(e) => setFormData({ ...formData, addressType: e.target.value })}
-//                 >
-//                   {addressTypes.map((type) => (
-//                     <MenuItem key={type} value={type}>
-//                       {type}
-//                     </MenuItem>
-//                   ))}
-//                 </Select>
-//               </FormControl>
-//             </Grid>
-
-//             <Grid item xs={12}>
-//               <Typography variant="subtitle1" sx={{ mb: 1 }}>
-//                 Select Location on Map
-//               </Typography>
-//               <Box sx={containerStyle}>
-//                 {isLoaded && (
-//                   <GoogleMap
-//                     mapContainerStyle={{ height: "100%", width: "100%" }}
-//                     center={{
-//                       lat: formData.latitude,
-//                       lng: formData.longitude,
-//                     }}
-//                     zoom={14}
-//                     onClick={handleMapClick}
-//                   >
-//                     <Marker
-//                       position={{
-//                         lat: formData.latitude,
-//                         lng: formData.longitude,
-//                       }}
-//                       draggable
-//                       onDragEnd={handleMapClick}
-//                     />
-//                   </GoogleMap>
-//                 )}
-//               </Box>
-//             </Grid>
-
-//             <Grid item xs={12}>
-//               <Typography variant="body2" sx={{ mt: 2 }}>
-//                 <b>Latitude:</b> {formData.latitude.toFixed(6)} |{" "}
-//                 <b>Longitude:</b> {formData.longitude.toFixed(6)}
-//               </Typography>
-//             </Grid>
-
-//             <Grid item xs={12}>
-//               <Button
-//                 type="submit"
-//                 variant="contained"
-//                 color="primary"
-//                 sx={{ mt: 2, px: 4 }}
-//               >
-//                 Add Pickup Point
-//               </Button>
-//             </Grid>
-//           </Grid>
-//         </form>
-//       </Paper>
-//     </Box>
-//   );
-// };
-
-// export default AddPickupPoint;
-
-
-
 import React, { useState } from "react";
 import { useDispatch } from "react-redux";
 import { createPickupPoint } from "../../../redux/pickuppointRelated/pickupPointHandel";
 import {
   TextField,
-  Button,
   Grid,
   Typography,
   Box,
@@ -224,6 +10,7 @@ import {
   Select,
   InputLabel,
   FormControl,
+  CircularProgress,
 } from "@mui/material";
 import { useJsApiLoader, GoogleMap, Marker } from "@react-google-maps/api";
 import { useNavigate } from "react-router-dom";
@@ -237,7 +24,6 @@ const containerStyle = {
 };
 
 const defaultCenter = { lat: 23.0225, lng: 72.5714 };
-
 const addressTypes = ["Office", "Warehouse", "Shop", "Home", "Other"];
 
 const AddPickupPoint = () => {
@@ -257,10 +43,10 @@ const AddPickupPoint = () => {
     latitude: defaultCenter.lat,
     longitude: defaultCenter.lng,
   });
-
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("");
   const [message, setMessage] = useState("");
+  const [loader, setLoader] = useState(false);
 
   const { isLoaded } = useJsApiLoader({
     googleMapsApiKey: "AIzaSyDqnDBKkPCnJhlwoyLpuGSakkjUH7lfiAU",
@@ -269,35 +55,62 @@ const AddPickupPoint = () => {
   const handleMapClick = (e) => {
     const lat = e.latLng.lat();
     const lng = e.latLng.lng();
-    setFormData({ ...formData, latitude: lat, longitude: lng });
+    setFormData((prev) => ({ ...prev, latitude: lat, longitude: lng }));
+  };
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    if (errors[name]) {
+      setErrors((prev) => {
+        const updated = { ...prev };
+        delete updated[name];
+        return updated;
+      });
+    }
   };
 
   const validateForm = () => {
     const newErrors = {};
-    Object.entries(formData).forEach(([key, value]) => {
-      if (!value && key !== "latitude" && key !== "longitude") {
-        newErrors[key] = "This field is required";
-      }
-    });
+    if (!formData.pickupPointName.trim()) newErrors.pickupPointName = "Pickup Point Name is required";
+    if (!formData.contactName.trim()) newErrors.contactName = "Contact Name is required";
+    if (!formData.contactNumber.trim()) newErrors.contactNumber = "Contact Number is required";
+    if (!formData.address.trim()) newErrors.address = "Address is required";
+    if (!formData.city.trim()) newErrors.city = "City is required";
+    if (!formData.state.trim()) newErrors.state = "State is required";
+    if (!formData.pincode.trim()) newErrors.pincode = "Pincode is required";
+    if (!formData.email.trim()) newErrors.email = "Email is required";
+    if (!formData.addressType.trim()) newErrors.addressType = "Address Type is required";
+    if (formData.email && !/\S+@\S+\.\S+/.test(formData.email)) {
+      newErrors.email = "Invalid email format";
+    }
+    if (formData.contactNumber && !/^\d{10}$/.test(formData.contactNumber)) {
+      newErrors.contactNumber = "Contact Number must be 10 digits";
+    }
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!validateForm()) return;
+    if (!validateForm()) {
+      setLoader(false);
+      return;
+    }
 
+    setLoader(true);
     dispatch(createPickupPoint(formData))
       .then(() => {
         setStatus("success");
         setMessage("Pickup point added successfully ✅");
-        setTimeout(() => {
-          navigate("/Admin/pickuppoints");
-        }, 1500);
+        setErrors({});
+        setLoader(false);
+        setTimeout(() => navigate("/Admin/pickuppoints"), 1500);
       })
       .catch(() => {
         setStatus("error");
         setMessage("Failed to add pickup point ❌");
+        setLoader(false);
       });
   };
 
@@ -316,62 +129,50 @@ const AddPickupPoint = () => {
             { name: "city", label: "City" },
             { name: "state", label: "State" },
             { name: "pincode", label: "Pincode" },
-          ].map((field, idx) => (
-            <Grid item xs={12} sm={6} key={idx}>
-              <StyledTextField
-                label={field.label}
-                name={field.name}
-                value={formData[field.name]}
-                onChange={(e) =>
-                  setFormData({ ...formData, [field.name]: e.target.value })
-                }
-                variant="outlined"
-                size="small"
-                required
-                error={Boolean(errors[field.name])}
-                helperText={errors[field.name]}
-              />
+          ].map((field) => (
+            <Grid item xs={12} sm={6} key={field.name}>
+              <InputGroup>
+                <Label>{field.label}</Label>
+                <StyledInput
+                  name={field.name}
+                  value={formData[field.name]}
+                  onChange={handleChange}
+                  hasError={!!errors[field.name]}
+                />
+                {errors[field.name] && <ErrorText>{errors[field.name]}</ErrorText>}
+              </InputGroup>
             </Grid>
           ))}
 
           <Grid item xs={12} sm={6}>
-            <FormControl fullWidth size="small" required error={Boolean(errors.addressType)}>
-              <InputLabel>Address Type</InputLabel>
-              <Select
+            <InputGroup>
+              <Label>Address Type</Label>
+              <StyledSelect
                 name="addressType"
                 value={formData.addressType}
-                label="Address Type"
-                onChange={(e) => setFormData({ ...formData, addressType: e.target.value })}
+                onChange={handleChange}
+                hasError={!!errors.addressType}
               >
                 {addressTypes.map((type) => (
-                  <MenuItem key={type} value={type}>
-                    {type}
-                  </MenuItem>
+                  <option key={type} value={type}>{type}</option>
                 ))}
-              </Select>
-            </FormControl>
+              </StyledSelect>
+              {errors.addressType && <ErrorText>{errors.addressType}</ErrorText>}
+            </InputGroup>
           </Grid>
 
           <Grid item xs={12}>
-            <Typography variant="subtitle1" sx={{ mb: 1 }}>
-              Select Location on Map
-            </Typography>
+            <Typography variant="subtitle1">Select Location on Map</Typography>
             <Box sx={containerStyle}>
               {isLoaded && (
                 <GoogleMap
-                  mapContainerStyle={{ height: "100%", width: "100%" }}
-                  center={{
-                    lat: formData.latitude,
-                    lng: formData.longitude,
-                  }}
+                  mapContainerStyle={{ width: "100%", height: "100%" }}
+                  center={{ lat: formData.latitude, lng: formData.longitude }}
                   zoom={14}
                   onClick={handleMapClick}
                 >
                   <Marker
-                    position={{
-                      lat: formData.latitude,
-                      lng: formData.longitude,
-                    }}
+                    position={{ lat: formData.latitude, lng: formData.longitude }}
                     draggable
                     onDragEnd={handleMapClick}
                   />
@@ -381,14 +182,16 @@ const AddPickupPoint = () => {
           </Grid>
 
           <Grid item xs={12}>
-            <Typography variant="body2" sx={{ mt: 2 }}>
+            <Typography variant="body2">
               <b>Latitude:</b> {formData.latitude.toFixed(6)} |{" "}
               <b>Longitude:</b> {formData.longitude.toFixed(6)}
             </Typography>
           </Grid>
 
           <Grid item xs={12}>
-            <StyledButton type="submit">Add Pickup Point</StyledButton>
+            <StyledButton type="submit" disabled={loader}>
+              {loader ? <CircularProgress size={24} color="inherit" /> : "Add Pickup Point"}
+            </StyledButton>
           </Grid>
 
           {message && (
@@ -405,57 +208,122 @@ const AddPickupPoint = () => {
 export default AddPickupPoint;
 
 const StyledContainer = styled.div`
-  flex: 1;
-  padding: 2rem;
+  padding: 5rem;
   background: #ffffff;
-  height: 100vh;
-  overflow-y: auto;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
 
   @media (max-width: 768px) {
-    padding: 1rem;
+    padding: 2rem 1rem;
   }
 `;
 
 const StyledForm = styled.form`
+  width: 100%;
+  max-width: 900px;
   background: #ffffff;
-  padding: 60px;
+  padding: 40px;
   border-radius: 12px;
-  max-width: 1200px;
-  margin: 0 auto;
   display: flex;
   flex-direction: column;
 
   @media (max-width: 768px) {
     padding: 30px 20px;
   }
+  @media (max-width: 480px) {
+    padding: 20px 15px;
+  }
 `;
 
 const Title = styled.h2`
   text-align: center;
   margin-bottom: 30px;
+  margin-top: -40px;
   font-weight: 600;
   color: #343a40;
+  font-size: 2rem;
+
+  @media (max-width: 480px) {
+    font-size: 1.5rem;
+    margin-top: -20px;
+  }
 `;
 
-const StyledTextField = styled(TextField)`
+const InputGroup = styled.div`
+  display: flex;
+  flex-direction: column;
+`;
+
+const Label = styled.label`
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 6px;
+  color: #495057;
+`;
+
+const StyledInput = styled.input`
+  padding: 10px 12px;
+  border: 1px solid ${({ hasError }) => (hasError ? 'red' : '#ced4da')};
+  border-radius: 6px;
+  font-size: 14px;
   width: 100%;
+
+  &:focus {
+    border-color: ${({ hasError }) => (hasError ? 'red' : '#339af0')};
+    outline: none;
+  }
 `;
 
-const StyledButton = styled(Button)`
+const StyledSelect = styled.select`
+  padding: 10px 12px;
+  border: 1px solid ${({ hasError }) => (hasError ? 'red' : '#ced4da')};
+  border-radius: 6px;
+  font-size: 14px;
+  width: 100%;
+
+  &:focus {
+    border-color: ${({ hasError }) => (hasError ? 'red' : '#339af0')};
+    outline: none;
+  }
+`;
+
+const StyledButton = styled.button`
   margin-top: 30px;
-  background-color: #339af0;
+  background: #339af0;
   color: white;
   font-weight: 600;
-  padding: 10px 24px;
+  padding: 12px;
+  border: none;
   border-radius: 6px;
-  &:hover {
-    background-color: #1c7ed6;
+  cursor: pointer;
+  transition: background 0.3s ease;
+
+  &:hover:not(:disabled) {
+    background: #1c7ed6;
   }
+  &:disabled {
+    background: #74c0fc;
+    cursor: not-allowed;
+  }
+
+  @media (max-width: 480px) {
+    font-size: 16px;
+    padding: 14px;
+  }
+`;
+
+const ErrorText = styled.p`
+  color: red;
+  font-size: 13px;
+  margin-top: 4px;
 `;
 
 const MessageText = styled.p`
   margin-top: 20px;
   text-align: center;
   font-weight: 500;
-  color: ${({ error }) => (error ? "#e03131" : "#2f9e44")};
+  color: ${({ error }) => (error ? '#e03131' : '#2f9e44')};
 `;
+

@@ -1,3 +1,201 @@
+// import React, { useEffect, useState } from "react";
+// import { useDispatch, useSelector } from "react-redux";
+// import { useNavigate } from "react-router-dom";
+// import {
+//   getAllPlans,
+//   deletePlan,
+//   updatePlan,
+// } from "../../../redux/planRelated/planHandle";
+// import {
+//   CircularProgress,
+//   IconButton,
+//   Dialog,
+//   DialogTitle,
+//   DialogContent,
+//   Typography,
+//   DialogActions,
+//   Button,
+//   Grid,
+//   Chip,
+//   Box,
+//   TextField,
+//   FormControlLabel,
+//   Checkbox,
+//   Snackbar,
+// } from "@mui/material";
+// import DeleteIcon from "@mui/icons-material/Delete";
+// import EditIcon from "@mui/icons-material/Edit";
+// import VisibilityIcon from "@mui/icons-material/Visibility";
+// import CloseIcon from "@mui/icons-material/Close";
+// import styled from "styled-components";
+
+// const ShowPlans = () => {
+//   const dispatch = useDispatch();
+//   const navigate = useNavigate();
+//   const { plansList, loading } = useSelector((state) => state.plan);
+
+//   const [viewPlan, setViewPlan] = useState(null);
+//   const [editPlan, setEditPlan] = useState(null);
+//   const [editedValues, setEditedValues] = useState({});
+//   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+//   const [planToDelete, setPlanToDelete] = useState(null);
+//   const [snackbarOpen, setSnackbarOpen] = useState(false);
+//   const [snackbarMessage, setSnackbarMessage] = useState("");
+//   const [snackbarColor, setSnackbarColor] = useState("green");
+//   const [editDialogError, setEditDialogError] = useState("");
+
+//   useEffect(() => {
+//     dispatch(getAllPlans());
+//   }, [dispatch]);
+
+//   const handleDelete = () => {
+//     if (planToDelete) {
+//       dispatch(deletePlan(planToDelete._id))
+//         .then(() => {
+//           dispatch(getAllPlans());
+//           setSnackbarMessage("Plan deleted successfully.");
+//           setSnackbarColor("green");
+//           setSnackbarOpen(true);
+//         })
+//         .catch(() => {
+//           setSnackbarMessage("Failed to delete the plan.");
+//           setSnackbarColor("red");
+//           setSnackbarOpen(true);
+//         });
+//       setDeleteConfirmOpen(false);
+//     }
+//   };
+
+//   const handleEditClick = (plan) => {
+//     setEditPlan(plan);
+//     setEditedValues({
+//       ...plan,
+//       price: plan.price || "",
+//       baseRate: plan.baseRate || "",
+//       docketCharge: plan.docketCharge ?? 0,
+//       fuelCharge: plan.fuelCharge ?? 0,
+//       minCharge: plan.minCharge ?? 0,
+//       odaCharge: plan.odaCharge || "",
+//       appointmentDeliveries: plan.appointmentDeliveries ?? 0,
+//       integrations: plan.integrations || "",
+//       whatsappUpdates: !!plan.whatsappUpdates,
+//       prioritySupport: plan.prioritySupport || "",
+//       ndrCallSetup: !!plan.ndrCallSetup,
+//       additionalUsers: plan.additionalUsers || "",
+//       usageLimit: plan.usageLimit || "",
+//     });
+//   };
+
+//   const handleChange = (e) => {
+//     const { name, value } = e.target;
+//     const val = e.target.type === "number" ? (value === "" ? "" : Number(value)) : value;
+//     setEditedValues({ ...editedValues, [name]: val });
+//   };
+
+//   const handleCheckboxChange = (e) => {
+//     setEditedValues({ ...editedValues, [e.target.name]: e.target.checked });
+//   };
+
+//   const handleUpdateSubmit = async () => {
+//     try {
+//       await dispatch(updatePlan(editPlan._id, editedValues));
+//       setEditPlan(null);
+//       dispatch(getAllPlans());
+//       setSnackbarMessage("Plan updated successfully.");
+//       setSnackbarColor("green");
+//       setSnackbarOpen(true);
+//       setEditDialogError("");
+//     } catch (error) {
+//       setEditDialogError(`❌ ${error.message || "Failed to update the plan."}`);
+//       setSnackbarOpen(false);
+//     }
+//   };
+
+//   const renderTable = () => {
+//     if (loading)
+//       return (
+//         <LoaderContainer>
+//           <CircularProgress />
+//         </LoaderContainer>
+//       );
+//     if (!Array.isArray(plansList)) return <p>❌ Invalid data format</p>;
+//     if (plansList.length === 0) return <p>No plans found.</p>;
+
+//     return (
+//       <TableWrapper>
+//         <Table>
+//           <thead>
+//             <tr>
+//               <th>Name</th>
+//               <th>Price</th>
+//               <th>Base Rate</th>
+//               <th>Docket</th>
+//               <th>Fuel Charge %</th>
+//               <th>ODA Charge</th>
+//               <th>Min Charge</th>
+//               <th>Appointment Deliveries</th>
+//               <th>Actions</th>
+//             </tr>
+//           </thead>
+//           <tbody>
+//             {plansList.map((plan) => (
+//               <tr key={plan._id}>
+//                 <td>{plan.name}</td>
+//                 <td>₹{plan.price}</td>
+//                 <td>{plan.baseRate}</td>
+//                 <td>{plan.docketCharge}</td>
+//                 <td>{plan.fuelCharge}%</td>
+//                 <td>{plan.odaCharge}</td>
+//                 <td>{plan.minCharge}</td>
+//                 <td>{plan.appointmentDeliveries}</td>
+//                 <td>
+//                   <IconButton onClick={() => setViewPlan(plan)}>
+//                     <VisibilityIcon color="primary" />
+//                   </IconButton>
+//                   <IconButton onClick={() => handleEditClick(plan)}>
+//                     <EditIcon color="secondary" />
+//                   </IconButton>
+//                   <IconButton
+//                     onClick={() => {
+//                       setPlanToDelete(plan);
+//                       setDeleteConfirmOpen(true);
+//                     }}
+//                   >
+//                     <DeleteIcon color="error" />
+//                   </IconButton>
+//                 </td>
+//               </tr>
+//             ))}
+//           </tbody>
+//         </Table>
+//       </TableWrapper>
+//     );
+//   };
+
+//   return (
+//     <Wrapper>
+//       <Header>
+//   <LeftSection><h2>📦 Subscription Plans</h2></LeftSection>
+//   <CenterSection>
+//     {/* Optional Search Bar if needed later */}
+//   </CenterSection>
+//   <RightSection>
+//     <AddButton onClick={() => navigate("/Admin/addplan")}>
+//       + Add Plan
+//     </AddButton>
+//   </RightSection>
+// </Header>
+
+//       {renderTable()}
+//       {/* All dialogs remain unchanged */}
+//       {/* ... your dialogs and snackbar code ... */}
+//     </Wrapper>
+//   );
+// };
+
+// export default ShowPlans;
+
+
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
@@ -137,59 +335,68 @@ const ShowPlans = () => {
     if (plansList.length === 0) return <p>No plans found.</p>;
 
     return (
-      <Table>
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>Price</th>
-            <th>Base Rate</th>
-            <th>Docket </th>
-            <th>Fuel Charge %</th>
-            <th>ODA Charge</th>
-            <th>Min Charge</th>
-            <th>Appointment Deliveries</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {plansList.map((plan) => (
-            <tr key={plan._id}>
-              <td>{plan.name}</td>
-              <td>₹{plan.price}</td>
-              <td>{plan.baseRate}</td>
-              <td>{plan.docketCharge}</td>
-              <td>{plan.fuelCharge}%</td>
-              <td>{plan.odaCharge}</td>
-              <td>{plan.minCharge}</td>
-              <td>{plan.appointmentDeliveries}</td>
-              <td>
-                <IconButton onClick={() => setViewPlan(plan)}>
-                  <VisibilityIcon color="primary" />
-                </IconButton>
-                <IconButton onClick={() => handleEditClick(plan)}>
-                  <EditIcon color="secondary" />
-                </IconButton>
-                <IconButton
-                  onClick={() => {
-                    setPlanToDelete(plan);
-                    setDeleteConfirmOpen(true);
-                  }}
-                >
-                  <DeleteIcon color="error" />
-                </IconButton>
-              </td>
+      <TableWrapper>
+        <Table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Price</th>
+              <th>Base Rate</th>
+              <th>Docket </th>
+              <th>Fuel Charge %</th>
+              <th>ODA Charge</th>
+              <th>Min Charge</th>
+              <th>Appointment Deliveries</th>
+              <th>Actions</th>
             </tr>
-          ))}
-        </tbody>
-      </Table>
+          </thead>
+          <tbody>
+            {plansList.map((plan) => (
+              <tr key={plan._id}>
+                <td>{plan.name}</td>
+                <td>₹{plan.price}</td>
+                <td>{plan.baseRate}</td>
+                <td>{plan.docketCharge}</td>
+                <td>{plan.fuelCharge}%</td>
+                <td>{plan.odaCharge}</td>
+                <td>{plan.minCharge}</td>
+                <td>{plan.appointmentDeliveries}</td>
+                <td>
+                  <IconButton onClick={() => setViewPlan(plan)}>
+                    <VisibilityIcon color="primary" />
+                  </IconButton>
+                  <IconButton onClick={() => handleEditClick(plan)}>
+                    <EditIcon color="secondary" />
+                  </IconButton>
+                  <IconButton
+                    onClick={() => {
+                      setPlanToDelete(plan);
+                      setDeleteConfirmOpen(true);
+                    }}
+                  >
+                    <DeleteIcon color="error" />
+                  </IconButton>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+      </TableWrapper>
     );
   };
 
   return (
     <Wrapper>
       <Header>
-        <h2>📦 Subscription Plans</h2>
-        <AddButton onClick={() => navigate("/Admin/addplan")}>+ Add Plan</AddButton>
+        <LeftSection><h2>📦 Subscription Plans</h2></LeftSection>
+        <CenterSection>
+          {/* Optional Search Bar if needed later */}
+        </CenterSection>
+        <RightSection>
+          <AddButton onClick={() => navigate("/Admin/addplan")}>
+            + Add Plan
+          </AddButton>
+        </RightSection>
       </Header>
 
       {renderTable()}
@@ -268,17 +475,19 @@ const ShowPlans = () => {
           </IconButton>
         </DialogTitle>
 
-        {editDialogError && (
-          <Box sx={{ color: "red", mb: 2, textAlign: "center" }}>{editDialogError}</Box>
-        )}
-
         <DialogContent dividers>
+          {editDialogError && (
+            <Box sx={{ color: "red", mb: 2, textAlign: "center" }}>
+              {editDialogError}
+            </Box>
+          )}
+
           {editPlan && (
             <Grid container spacing={2}>
-              {/* String inputs */}
+              {/* String inputs with label on top */}
               {[
                 { label: "Name", name: "name", type: "text" },
-                { label: "Price", name: "price", type: "text" }, // price is string in schema
+                { label: "Price", name: "price", type: "text" },
                 { label: "Base Rate", name: "baseRate", type: "text" },
                 { label: "ODA Charge", name: "odaCharge", type: "text" },
                 { label: "Integrations", name: "integrations", type: "text" },
@@ -287,19 +496,22 @@ const ShowPlans = () => {
                 { label: "Usage Limit", name: "usageLimit", type: "text" },
               ].map(({ label, name, type }) => (
                 <Grid item xs={12} sm={6} key={name}>
+                  <Box sx={{ mb: 1, fontWeight: 600, fontSize: '0.9rem' }}>
+                    {label}
+                  </Box>
                   <TextField
-                    label={label}
                     name={name}
                     type={type}
                     value={editedValues[name] ?? ""}
                     onChange={handleChange}
                     fullWidth
                     variant="outlined"
+                    label="" // prevent default floating label
                   />
                 </Grid>
               ))}
 
-              {/* Number inputs */}
+              {/* Number inputs with label on top */}
               {[
                 { label: "Docket Charge (%)", name: "docketCharge" },
                 { label: "Fuel Charge", name: "fuelCharge" },
@@ -307,8 +519,10 @@ const ShowPlans = () => {
                 { label: "Appointment Deliveries", name: "appointmentDeliveries" },
               ].map(({ label, name }) => (
                 <Grid item xs={12} sm={6} key={name}>
+                  <Box sx={{ mb: 1, fontWeight: 600, fontSize: '0.9rem' }}>
+                    {label}
+                  </Box>
                   <TextField
-                    label={label}
                     name={name}
                     type="number"
                     inputProps={{ min: 0 }}
@@ -316,6 +530,7 @@ const ShowPlans = () => {
                     onChange={handleChange}
                     fullWidth
                     variant="outlined"
+                    label=""
                   />
                 </Grid>
               ))}
@@ -341,12 +556,14 @@ const ShowPlans = () => {
             </Grid>
           )}
         </DialogContent>
+
         <DialogActions>
           <Button variant="contained" color="primary" onClick={handleUpdateSubmit}>
             Update
           </Button>
         </DialogActions>
       </Dialog>
+
 
       {/* Delete Confirmation Dialog */}
       <Dialog open={deleteConfirmOpen} onClose={() => setDeleteConfirmOpen(false)}>
@@ -408,35 +625,77 @@ const Wrapper = styled.div`
   padding: 2rem;
   max-width: 1500px;
   margin: auto;
-  background: #f8f9fa;
+  background: #ffffff;
   min-height: 100vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+
+  @media (max-width: 768px) {
+    padding: 1rem;
+  }
 `;
+
+
 
 const Header = styled.div`
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: 1rem;
   margin-bottom: 25px;
 
-  h2 {
-    font-weight: 600;
-    color: #343a40;
+  @media (max-width: 768px) {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+`;
+
+const LeftSection = styled.div`
+  flex-shrink: 0;
+`;
+
+const CenterSection = styled.div`
+  flex-grow: 1;
+  min-width: 200px;
+
+  @media (max-width: 768px) {
+    width: 100%;
+  }
+`;
+
+const RightSection = styled.div`
+  flex-shrink: 0;
+
+  @media (max-width: 768px) {
+    width: 100%;
   }
 `;
 
 const AddButton = styled.button`
-  background-color: #339af0;
+  background-color: #1976d2;
   color: white;
   border: none;
   padding: 10px 20px;
   font-weight: bold;
   border-radius: 6px;
   cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.3s ease;
 
   &:hover {
     background-color: #1c7ed6;
   }
+
+  @media (max-width: 768px) {
+    width: 100%;
+    text-align: center;
+    padding: 12px 0;
+  }
 `;
+
 
 const LoaderContainer = styled.div`
   display: flex;
@@ -444,6 +703,13 @@ const LoaderContainer = styled.div`
   margin-top: 50px;
 `;
 
+
+const TableWrapper = styled.div`
+  width: 100%;
+  overflow-x: auto;
+`;
+
+// 👇 Final fix: REMOVE `width: 100%` from <table> and set fixed min-width instead
 const Table = styled.table`
   width: 100%;
   border-collapse: collapse;
@@ -452,12 +718,15 @@ const Table = styled.table`
   overflow: hidden;
   box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
 
-  th,
-  td {
+  /* ✅ Fixed full layout scroll behavior */
+  min-width: 1000px;
+
+  th, td {
     padding: 14px 20px;
     text-align: left;
     border-bottom: 1px solid #dee2e6;
     font-size: 14px;
+    white-space: nowrap; /* 💡 optional if text overflow must stay inline */
   }
 
   th {

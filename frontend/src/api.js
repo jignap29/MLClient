@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const API = axios.create({
-  baseURL: "http://localhost:8000/api/user", // adjust base URL as per backend
+  baseURL: "http://13.61.104.107:8000", // adjust base URL as per backend
 });
 
 API.interceptors.request.use((req) => {

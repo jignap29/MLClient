@@ -67,9 +67,11 @@ const RateCalculatorPage = () => {
         <FormContainer>
           <form onSubmit={handleSubmit}>
             <Grid container spacing={2} mb={2}>
+
               <Grid item xs={12} md={6}>
+                <Label htmlFor="pickupPincode">Origin Pincode</Label>
                 <TextField
-                  label="Origin Pincode"
+                  id="pickupPincode"
                   name="pickupPincode"
                   fullWidth
                   required
@@ -77,9 +79,11 @@ const RateCalculatorPage = () => {
                   onChange={handleChange}
                 />
               </Grid>
+
               <Grid item xs={12} md={6}>
+                <Label htmlFor="deliveryPincode">Destination Pincode</Label>
                 <TextField
-                  label="Destination Pincode"
+                  id="deliveryPincode"
                   name="deliveryPincode"
                   fullWidth
                   required
@@ -87,9 +91,11 @@ const RateCalculatorPage = () => {
                   onChange={handleChange}
                 />
               </Grid>
+
               <Grid item xs={12} md={6}>
+                <Label htmlFor="weight">Weight (Kg)</Label>
                 <TextField
-                  label="Weight (Kg)"
+                  id="weight"
                   name="weight"
                   fullWidth
                   required
@@ -98,9 +104,11 @@ const RateCalculatorPage = () => {
                   onChange={handleChange}
                 />
               </Grid>
+
               <Grid item xs={12} md={6}>
+                <Label htmlFor="invoiceValue">Invoice Value</Label>
                 <TextField
-                  label="Invoice Value"
+                  id="invoiceValue"
                   name="invoiceValue"
                   fullWidth
                   required
@@ -108,10 +116,12 @@ const RateCalculatorPage = () => {
                   onChange={handleChange}
                 />
               </Grid>
+
               <Grid item xs={12} md={6}>
+                <Label htmlFor="paymentMode">Payment Mode</Label>
                 <TextField
+                  id="paymentMode"
                   select
-                  label="Payment Mode"
                   name="paymentMode"
                   fullWidth
                   required
@@ -128,8 +138,9 @@ const RateCalculatorPage = () => {
               <Typography variant="subtitle1" mb={1}><b>📦 Dimensions (in cms)</b></Typography>
               <Grid container spacing={2}>
                 <Grid item xs={3}>
+                  <Label htmlFor="qty">Qty</Label>
                   <TextField
-                    label="Qty"
+                    id="qty"
                     name="qty"
                     fullWidth
                     value={formData.qty}
@@ -137,8 +148,9 @@ const RateCalculatorPage = () => {
                   />
                 </Grid>
                 <Grid item xs={3}>
+                  <Label htmlFor="length">Length</Label>
                   <TextField
-                    label="Length"
+                    id="length"
                     name="length"
                     fullWidth
                     value={formData.length}
@@ -146,8 +158,9 @@ const RateCalculatorPage = () => {
                   />
                 </Grid>
                 <Grid item xs={3}>
+                  <Label htmlFor="width">Width</Label>
                   <TextField
-                    label="Width"
+                    id="width"
                     name="width"
                     fullWidth
                     value={formData.width}
@@ -155,8 +168,9 @@ const RateCalculatorPage = () => {
                   />
                 </Grid>
                 <Grid item xs={3}>
+                  <Label htmlFor="height">Height</Label>
                   <TextField
-                    label="Height"
+                    id="height"
                     name="height"
                     fullWidth
                     value={formData.height}
@@ -250,3 +264,11 @@ const DimensionContainer = styled(Box)`
   margin-bottom: 20px;
 `;
 
+// ✅ New styled Label component for above inputs labels
+const Label = styled.label`
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+  font-size: 14px;
+  color: #333;
+`;

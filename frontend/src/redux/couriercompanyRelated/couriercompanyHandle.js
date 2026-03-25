@@ -167,7 +167,7 @@ export const updateCourierCompany = (id, formData) => async (dispatch) => {
   dispatch(getRequest());
   try {
     const result = await axios.put(
-      `${process.env.REACT_APP_BASE_URL}/CourierCompany/${id}`,
+      `${process.env.REACT_APP_BASE_URL}/CourierCompany/update/${id}`,
       formData,
       {
         headers: {

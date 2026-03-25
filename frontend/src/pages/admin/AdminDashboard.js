@@ -97,6 +97,32 @@ import RateCalculatorPage from './RateCalculatorRelated/RateCalculatorPage'
 import KYCForm from './KYCRelated/KYCForm'
 import ShowKYCRequests from './KYCRelated/ShowKYCRequests'
 
+// NDR Related
+import AddNDRAndException from './NDRRelated/AddNDRAndException'
+import ShowNDRAndException from './NDRRelated/ShowNDRAndException'
+
+// appointment related
+import AddAppointment from './appointmentRelated/AddAppointment'
+import ShowAppointments from './appointmentRelated/ShowAppointments'
+
+// support ticket
+import AddSupportTicket from './supportTicketRelated/AddSupportTicket'
+import ShowSupportTickets from './supportTicketRelated/ShowSupportTickets'
+
+// resorce center
+import PackageGuide from './resorceCenterRelated/packageGuide'
+import ZoneMatrix from './resorceCenterRelated/ZoneMatrix'
+import ProhibitedItems from './resorceCenterRelated/ProhibitedItems'
+import EscalationMatrixPage from './resorceCenterRelated/EscalationMatrixPage'
+import TransporterIDs from './resorceCenterRelated/TransporterIDs'
+import TrainingVideos from './resorceCenterRelated/TrainingVideos'
+
+import PickupRequestPage from './pickupclient/PickupRequestPage';
+
+
+import MLlogo from '../../assets/mylogisticimage.png';
+
+
 const AdminDashboard = () => {
     const [open, setOpen] = useState(false);
     const toggleDrawer = () => {
@@ -134,19 +160,48 @@ const AdminDashboard = () => {
                     </Toolbar>
                 </AppBar>
                 <Drawer variant="permanent" open={open} sx={open ? styles.drawerStyled : styles.hideDrawer}>
-                    <Toolbar sx={styles.toolBarStyled}>
+                    <Toolbar sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        px: 1
+                    }}>
+                        {/* Logo: smooth fade-in/fade-out when the sidebar is opened/closed */}
+                        <Box
+                            component="img"
+                            src={MLlogo}
+                            alt="Logo"
+                            sx={{
+                                height: 100,
+                                width: 'auto',
+                                marginRight: 3,
+                                marginTop: -1.5,
+                                marginBottom: -2,
+                                ml: 4,
+                                opacity: open ? 1 : 0,  // Logo fades in when open is true, fades out when false
+                                transition: 'opacity 0.3s ease',  // Smooth fade transition
+                            }}
+                        />
+
+                        {/* ChevronLeftIcon on the right remains unchanged */}
                         <IconButton onClick={toggleDrawer}>
                             <ChevronLeftIcon />
                         </IconButton>
                     </Toolbar>
-                    <Divider />
+
+                    
                     <List component="nav">
                         <SideBar />
                     </List>
                 </Drawer>
+
                 <Box component="main" sx={styles.boxStyled}>
                     <Toolbar />
                     <Routes>
+
+                        <Route path="/pickup-request" element={<PickupRequestPage />} />
+
+
                         <Route path="/" element={<AdminHomePage />} />
                         <Route path='*' element={<Navigate to="/" />} />
                         <Route path="/Admin/dashboard" element={<AdminHomePage />} />
@@ -208,6 +263,30 @@ const AdminDashboard = () => {
                         {/* KYC Related */}
                         <Route path="Admin/KYCForm" element={< KYCForm />} />
                         <Route path="Admin/ShowKYC" element={< ShowKYCRequests />} />
+
+                        {/* NDR & Exception */}
+                        <Route path="Admin/NDR&Exception" element={< AddNDRAndException />} />
+                        <Route path="Admin/ShowNDR&Exception" element={< ShowNDRAndException />} />
+
+                        {/* apointment related */}
+                        <Route path="Admin/AddAppointment" element={<AddAppointment />} />
+                        <Route path="Admin/ShowAppointments" element={< ShowAppointments />} />
+
+                        {/* support ticket related */}
+                        <Route path="Admin/AddSupportTicket" element={<AddSupportTicket />} />
+                        <Route path="Admin/ShowSupportTickets" element={<ShowSupportTickets />} />
+
+                        {/* package guide related */}
+                        <Route path="Admin/packageguide" element={<PackageGuide />} />
+                        <Route path="Admin/ZoneMatrix" element={<ZoneMatrix />} />
+                        <Route path="Admin/ProhibitedItems" element={<ProhibitedItems />} />
+                        <Route path="Admin/EscalationMatrixPage" element={<EscalationMatrixPage />} />
+                        <Route path="Admin/TransporterIDs" element={<TransporterIDs />} />
+                        <Route path="Admin/TrainingVideos" element={<TrainingVideos />} />
+
+
+
+
 
                         {/* Subject */}
                         <Route path="/Admin/subjects" element={<ShowSubjects />} />
@@ -277,3 +356,10 @@ const styles = {
         },
     },
 }
+
+
+
+
+
+
+

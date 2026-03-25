@@ -35,8 +35,12 @@ export const deleteExtraWeightByOrderId = (orderId) => async (dispatch) => {
   dispatch(requestStart());
   try {
     await axios.delete(`${process.env.REACT_APP_BASE_URL}/reconciliation/${orderId}`);
-    dispatch(fetchAllExtraWeights()); // refresh the list after deletion
+    const result = await dispatch(fetchAllExtraWeights()); // return this promise
+    dispatch(requestSuccess("Deleted successfully"));
+    return result;
   } catch (error) {
     dispatch(requestFailure(error.response?.data?.message || "Delete failed"));
+    throw error; // re-throw so .catch() works in component
   }
 };
+

@@ -12,10 +12,9 @@ const Homepage = () => {
                     <Grid container spacing={4} alignItems="center">
                         {/* Left - Image */}
                         <Grid item xs={12} md={6}>
-                            <img
+                            <ResponsiveImage
                                 src={mylogisticimage}
                                 alt="MyLogistix Logo"
-                                style={{ height: '100%', width: '100%', objectFit: 'contain' }}
                             />
                         </Grid>
 
@@ -40,13 +39,15 @@ const Homepage = () => {
                                                 padding: '10px 25px',
                                                 fontWeight: 600,
                                                 borderRadius: '8px',
+                                                width: '100%',
+                                                maxWidth: '250px',
                                                 '&:hover': { backgroundColor: '#1E88E5' },
                                             }}
+                                            fullWidth
                                         >
                                             Login
                                         </Button>
                                     </StyledLink>
-                                    
                                 </Box>
                             </StyledBox>
                         </Grid>
@@ -59,18 +60,20 @@ const Homepage = () => {
 
 export default Homepage;
 
-
-
+// ---------------- Styled Components ----------------
 
 const Background = styled.div`
     background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
     min-height: 100vh;
     display: flex;
     align-items: center;
+    justify-content: center;
+    padding: 20px;
 `;
 
 const StyledContainer = styled(Container)`
-    padding: 40px 20px;
+    padding: 20px;
+    height: 100%;
 `;
 
 const ContentCard = styled.div`
@@ -78,10 +81,44 @@ const ContentCard = styled.div`
     border-radius: 20px;
     padding: 40px 30px;
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+
+    height: 500px;
+    max-height: 500px;
+    overflow-y: auto;
+
+    @media (max-width: 768px) {
+        height: auto;
+        max-height: 90vh;
+    }
+        @media (max-width: 898px) {
+        height: auto;
+        max-height: 90vh;
+    }
+`;
+
+const ResponsiveImage = styled.img`
+    width: 100%;
+    height: auto;
+    max-height: 400px;
+    object-fit: contain;
+    margin-top:50px;
+
+    @media (max-width: 768px) {
+        max-height: 200px;
+    }
+
+    @media (max-width: 375px) {
+        max-height: 150px;
+    }
 `;
 
 const StyledBox = styled(Box)`
     text-align: center;
+    margin-top:50px;
+
+    @media (max-width: 400px) {
+        margin-top:-40px;
+    }
 `;
 
 const StyledTitle = styled.h1`
@@ -89,6 +126,15 @@ const StyledTitle = styled.h1`
     color: #1565C0;
     font-weight: bold;
     margin-bottom: 20px;
+
+    @media (max-width: 768px) {
+        font-size: 2rem;
+    }
+
+    @media (max-width: 375px) {
+        font-size: 1.6rem;
+        margin-bottom: 15px;
+    }
 `;
 
 const StyledText = styled.p`
@@ -96,8 +142,20 @@ const StyledText = styled.p`
     font-size: 1.1rem;
     margin-bottom: 20px;
     line-height: 1.6;
+
+    @media (max-width: 768px) {
+        font-size: 1rem;
+    }
+
+    @media (max-width: 375px) {
+        font-size: 0.9rem;
+        margin-bottom: 15px;
+    }
 `;
 
 const StyledLink = styled(Link)`
     text-decoration: none;
+    width: 100%;
+    display: flex;
+    justify-content: center;
 `;

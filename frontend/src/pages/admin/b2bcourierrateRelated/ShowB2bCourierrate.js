@@ -14,7 +14,7 @@ import SearchIcon from '@mui/icons-material/Search';
 const ShowB2BCourierRates = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { courierRates, loading } = useSelector((state) => state.b2bcourierRate);
+  const { courierRates, loading } = useSelector((state) => state.b2bcourierRate);                     
 
   const [openDialog, setOpenDialog] = useState(false);
   const [selectedRate, setSelectedRate] = useState(null);
@@ -164,6 +164,9 @@ export default ShowB2BCourierRates;
 // Styled Components
 const Wrapper = styled.div`
   padding: 20px;
+  background-color: white;
+    min-height: 100vh;
+  
 `;
 
 const LoaderContainer = styled.div`

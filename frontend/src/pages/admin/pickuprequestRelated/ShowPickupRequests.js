@@ -4,7 +4,7 @@ import { getAllPickups, deletePickup } from '../../../redux/pickuprequestRelated
 
 import {
   Table, TableHead, TableBody, TableRow, TableCell,
-  IconButton, Typography, Tooltip, Dialog, DialogTitle,
+  IconButton, Tooltip, Dialog, DialogTitle,
   DialogContent, DialogContentText, DialogActions, Box, CircularProgress,
   Snackbar, Alert
 } from '@mui/material';
@@ -13,15 +13,33 @@ import styled from 'styled-components';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddPickupRequest from './AddPickupRequest';
 
+// 🔽 Responsive Styled Components
 const Wrapper = styled.div`
   padding: 20px;
-  margin-top: 20px;
+  background-color: white;
+  min-height: 100vh;
+
+  @media (max-width: 600px) {
+    padding: 10px;
+  }
 `;
 
 const Header = styled.div`
+  margin-top: 20px;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  h2 {
+    margin: 0;
+    font-size: 1.5rem;
+
+    @media (max-width: 480px) {
+      font-size: 1.2rem;
+    }
+  }
 `;
 
 const AddButton = styled.button`
@@ -32,13 +50,32 @@ const AddButton = styled.button`
   border-radius: 4px;
   cursor: pointer;
   font-weight: 500;
+  white-space: nowrap;
+
+  @media (max-width: 770px) {
+    width: 100%;
+    padding: 10px;
+  }
 `;
 
-const StyledTable = styled(Table)`
-  width: 100%;
-  background: white;
-  border-radius: 10px;
+const StyledTableContainer = styled.div`
   margin-top: 30px;
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+
+  /* Add this to make sure inner table doesn't shrink */
+  white-space: nowrap;
+
+  /* Optional: smooth scroll on mobile */
+  scroll-behavior: smooth;
+`;
+
+
+const StyledTable = styled(Table)`
+width: max-content;
+  min-width: 700px;  background: white;
+  border-radius: 10px;
   overflow: hidden;
   box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
 
@@ -46,6 +83,11 @@ const StyledTable = styled(Table)`
     padding: 14px 20px;
     text-align: left;
     font-size: 14px;
+
+    @media (max-width: 600px) {
+      padding: 10px 12px;
+      font-size: 13px;
+    }
   }
 
   th {
@@ -64,6 +106,7 @@ const LoaderContainer = styled.div`
   padding: 40px;
 `;
 
+// 🔽 Main Component
 const ShowPickupRequests = () => {
   const dispatch = useDispatch();
   const { pickups = [], loading } = useSelector((state) => state.pickup);
@@ -83,7 +126,7 @@ const ShowPickupRequests = () => {
       dispatch(deletePickup(selectedId))
         .then(() => {
           setSnack({ open: true, message: 'Pickup request deleted successfully!', severity: 'success' });
-          dispatch(getAllPickups()); // Refresh list
+          dispatch(getAllPickups());
         })
         .catch(() => {
           setSnack({ open: true, message: 'Error deleting pickup request.', severity: 'error' });
@@ -107,58 +150,54 @@ const ShowPickupRequests = () => {
       {loading ? (
         <LoaderContainer><CircularProgress /></LoaderContainer>
       ) : (
-        <StyledTable>
-          <TableHead>
-            <TableRow>
-              <TableCell>Request ID</TableCell>
-              <TableCell>Pickup Point</TableCell>
-              <TableCell>Pickup Date & Time</TableCell>
-              <TableCell>Package Count</TableCell>
-              <TableCell>Center</TableCell>
-              <TableCell>Delivery Partner</TableCell>
-              <TableCell>Action</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {pickups.length > 0 ? (
-              pickups.map((p) => (
-                <TableRow key={p._id}>
-                  <TableCell>{p._id.slice(-6)}</TableCell>
-                  <TableCell>{p.warehouse}, {p.center}</TableCell>
-                  <TableCell>
-                    {new Date(p.pickupDate).toLocaleDateString()}<br />
-                    <small>{p.pickupTime}</small>
-                  </TableCell>
-                  <TableCell>{p.expectedPackageCount}</TableCell>
-                  <TableCell>{p.center}</TableCell>
-                  <TableCell>
-                    {p.deliveryPartner}<br />
-                    <small>{p.deliveryType}</small>
-                  </TableCell>
-                  <TableCell>
-                    <Tooltip title="Delete Request">
-                      <IconButton
-                        color="error"
-                        onClick={() => {
-                          setSelectedId(p._id);
-                          setConfirmOpen(true);
-                        }}
-                      >
-                        <DeleteIcon />
-                      </IconButton>
-                    </Tooltip>
+        <StyledTableContainer>
+          <StyledTable>
+            <TableHead>
+              <TableRow>
+                <TableCell>Request ID</TableCell>
+                <TableCell>Pickup Point</TableCell>
+                <TableCell>Pickup Date & Time</TableCell>
+                <TableCell>Package Count</TableCell>
+                <TableCell>Action</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {pickups.length > 0 ? (
+                pickups.map((p) => (
+                  <TableRow key={p._id}>
+                    <TableCell>{p._id.slice(-6)}</TableCell>
+                    <TableCell>{p.warehouse}, {p.center}</TableCell>
+                    <TableCell>
+                      {new Date(p.pickupDate).toLocaleDateString()}<br />
+                      <small>{p.pickupTime}</small>
+                    </TableCell>
+                    <TableCell>{p.expectedPackageCount}</TableCell>
+                    
+                    <TableCell>
+                      <Tooltip title="Delete Request">
+                        <IconButton
+                          color="error"
+                          onClick={() => {
+                            setSelectedId(p._id);
+                            setConfirmOpen(true);
+                          }}
+                        >
+                          <DeleteIcon />
+                        </IconButton>
+                      </Tooltip>
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={7} align="center">
+                    No Pickup Requests Found
                   </TableCell>
                 </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell colSpan={7} align="center">
-                  No Pickup Requests Found
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </StyledTable>
+              )}
+            </TableBody>
+          </StyledTable>
+        </StyledTableContainer>
       )}
 
       {/* Delete Confirmation Dialog */}
@@ -170,41 +209,60 @@ const ShowPickupRequests = () => {
           </DialogContentText>
         </DialogContent>
         <DialogActions>
-          <button onClick={() => setConfirmOpen(false)} style={{ padding: "6px 12px", color: "#1976d2", border: "none", background: "transparent", cursor: "pointer" }}>
+          <button
+            onClick={() => setConfirmOpen(false)}
+            style={{
+              padding: "6px 12px",
+              color: "#1976d2",
+              border: "none",
+              background: "transparent",
+              cursor: "pointer"
+            }}
+          >
             Cancel
           </button>
-          <button onClick={handleDelete} style={{ padding: "6px 12px", backgroundColor: "#d32f2f", color: "white", border: "none", borderRadius: "4px", cursor: "pointer" }}>
+          <button
+            onClick={handleDelete}
+            style={{
+              padding: "6px 12px",
+              backgroundColor: "#d32f2f",
+              color: "white",
+              border: "none",
+              borderRadius: "4px",
+              cursor: "pointer"
+            }}
+          >
             Delete
           </button>
         </DialogActions>
       </Dialog>
 
-      {/* ✅ Snackbar for messages */}
-      {/* ✅ Snackbar for delete message (same style as customer page) */}
-<Snackbar
-  open={snack.open}
-  autoHideDuration={3000}
-  onClose={() => setSnack({ ...snack, open: false })}
-  anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
->
-  <Alert
-    onClose={() => setSnack({ ...snack, open: false })}
-    severity={snack.severity}
-    variant="filled"
-    sx={{
-      width: '100%',
-      borderRadius: '8px',
-      boxShadow: '0px 4px 12px rgba(0, 0, 0, 0.2)',
-      fontWeight: 500,
-      fontSize: '15px',
-    }}
-  >
-    {snack.message}
-  </Alert>
-</Snackbar>
-
+      {/* Snackbar for messages */}
+      <Snackbar
+        open={snack.open}
+        autoHideDuration={3000}
+        onClose={() => setSnack({ ...snack, open: false })}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+      >
+        <Alert
+          onClose={() => setSnack({ ...snack, open: false })}
+          severity={snack.severity}
+          variant="filled"
+          sx={{
+            width: '100%',
+            borderRadius: '8px',
+            boxShadow: '0px 4px 12px rgba(0, 0, 0, 0.2)',
+            fontWeight: 500,
+            fontSize: '15px',
+          }}
+        >
+          {snack.message}
+        </Alert>
+      </Snackbar>
     </Wrapper>
   );
 };
 
 export default ShowPickupRequests;
+
+

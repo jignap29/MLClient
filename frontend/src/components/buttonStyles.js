@@ -14,7 +14,7 @@ export const RedButton = styled(Button)`
   }
 `;
 
-export const BlackButton = styled(Button)`
+export const BlackButton = styled(Button)`                 
   && {
     background-color: #000000;
     color: white;

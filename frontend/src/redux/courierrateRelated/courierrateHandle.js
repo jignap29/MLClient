@@ -78,11 +78,10 @@ export const updateCourierRate = (id, formData) => async (dispatch) => {
   try {
     const result = await axios.put(
       `${process.env.REACT_APP_BASE_URL}/CourierRate/${id}`,
-      formData,
+      formData,  // pass the FormData here
       {
         headers: {
-          // NOTE: DO NOT manually set 'Content-Type' for FormData.
-          // Axios will handle it with correct multipart boundary.
+          "Content-Type": "multipart/form-data",  // ensure proper content type
         },
       }
     );
@@ -98,6 +97,7 @@ export const updateCourierRate = (id, formData) => async (dispatch) => {
     dispatch(getError({ message: errorMessage }));
   }
 };
+
 
 
 // 🟢 Delete Courier Rate

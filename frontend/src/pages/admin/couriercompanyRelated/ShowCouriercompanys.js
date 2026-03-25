@@ -1,4 +1,302 @@
+// // ✅ All your imports
+// import React, { useEffect, useState } from 'react';
+// import { useDispatch, useSelector } from 'react-redux';
+// import {
+//   getAllCourierCompanies,
+//   deleteCourierCompany,
+//   updateCourierCompany,
+// } from '../../../redux/couriercompanyRelated/couriercompanyHandle';
+// import { useNavigate } from 'react-router-dom';
+// import Snackbar from '@mui/material/Snackbar';
+// import MuiAlert from '@mui/material/Alert';
+// import { MenuItem, TextField, Pagination } from '@mui/material';
+// import { getAllWallets } from '../../../redux/walletRelated/walletHandel';
+// import SearchIcon from '@mui/icons-material/Search';
+// import {
+//   CircularProgress,
+//   IconButton,
+//   Dialog,
+//   DialogTitle,
+//   DialogContent,
+//   Typography,
+//   DialogActions,
+//   Button,
+//   Grid,
+//   Chip,
+//   Box,
+// } from '@mui/material';
+// import DeleteIcon from '@mui/icons-material/Delete';
+// import EditIcon from '@mui/icons-material/Edit';
+// import VisibilityIcon from '@mui/icons-material/Visibility';
+// import CloseIcon from '@mui/icons-material/Close';
+// import styled from 'styled-components';
+// import { getAllPlans } from '../../../redux/planRelated/planHandle';
 
+// const Alert = React.forwardRef((props, ref) => (
+//   <MuiAlert elevation={6} ref={ref} variant="filled" {...props} />
+// ));
+
+// const BASE_URL = "http://localhost:8000";
+
+// const ShowCourierCompanies = () => {
+//   const navigate = useNavigate();
+//   const dispatch = useDispatch();
+
+//   const { plansList, loading: planLoading } = useSelector((state) => state.plan);
+//   const { courierCompanies, loading } = useSelector((state) => state.couriercompany);
+//   const { allWallets } = useSelector(state => state.wallet);
+
+//   const [viewCompany, setViewCompany] = useState(null);
+//   const [editCompany, setEditCompany] = useState(null);
+//   const [editedValues, setEditedValues] = useState({});
+//   const [formErrors, setFormErrors] = useState({});
+//   const [updateLoading, setUpdateLoading] = useState(false);
+//   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
+//   const [snackbarOpen, setSnackbarOpen] = useState(false);
+//   const [snackbarMessage, setSnackbarMessage] = useState('');
+//   const [snackbarSeverity, setSnackbarSeverity] = useState('success');
+//   const [searchTerm, setSearchTerm] = useState('');
+//   const [currentPage, setCurrentPage] = useState(1);
+//   const itemsPerPage = 5;
+
+//   const handleSnackbarClose = () => setSnackbarOpen(false);
+
+//   useEffect(() => {
+//     dispatch(getAllPlans());
+//   }, [dispatch]);
+
+//   useEffect(() => {
+//     dispatch(getAllCourierCompanies());
+//     dispatch(getAllWallets());
+//   }, [dispatch]);
+
+//   const confirmDelete = () => {
+//     dispatch(deleteCourierCompany(confirmDeleteId))
+//       .then(() => {
+//         dispatch(getAllCourierCompanies());
+//         setSnackbarMessage('Courier company deleted successfully!');
+//         setSnackbarSeverity('success');
+//         setSnackbarOpen(true);
+//       })
+//       .catch(() => {
+//         setSnackbarMessage('❌ Failed to delete courier company.');
+//         setSnackbarSeverity('error');
+//         setSnackbarOpen(true);
+//       })
+//       .finally(() => setConfirmDeleteId(null));
+//   };
+
+//   const handleEditClick = (company) => {
+//     const cloned = { ...company };
+//     if (cloned.shippingPlan && typeof cloned.shippingPlan === 'object') {
+//       cloned.shippingPlan = cloned.shippingPlan._id;
+//     }
+//     setEditCompany(company);
+//     setEditedValues(cloned);
+//     setFormErrors({});
+//   };
+
+//   const handleChange = (e) => {
+//     const { name, value } = e.target;
+//     setEditedValues((prev) => ({ ...prev, [name]: value }));
+//     setFormErrors((prev) => ({ ...prev, [name]: null }));
+//   };
+
+//   const handleFileChange = (e, fieldName) => {
+//     const file = e.target.files[0];
+//     if (file) {
+//       setEditedValues((prev) => ({ ...prev, [fieldName]: file }));
+//       setFormErrors((prev) => ({ ...prev, [fieldName]: null }));
+//     }
+//   };
+
+//   const buildFormData = () => {
+//     const formData = new FormData();
+//     Object.entries(editedValues).forEach(([key, value]) => {
+//       if (value instanceof File) {
+//         formData.append(key, value);
+//       } else if (value !== undefined && value !== null) {
+//         formData.append(key, value);
+//       }
+//     });
+//     return formData;
+//   };
+
+//   const handleUpdateSubmit = async () => {
+//     setFormErrors({});
+//     setUpdateLoading(true);
+//     try {
+//       const formData = buildFormData();
+//       const result = await dispatch(updateCourierCompany(editCompany._id, formData));
+//       const res = result.payload || result;
+//       if (res?.success) {
+//         setSnackbarMessage('Courier company updated successfully!');
+//         setSnackbarSeverity('success');
+//         setEditCompany(null);
+//         dispatch(getAllCourierCompanies());
+//       } else if (res.errors) {
+//         setFormErrors(res.errors);
+//         setSnackbarMessage('Validation errors. Please check the form.');
+//         setSnackbarSeverity('error');
+//       } else {
+//         setSnackbarMessage(res.message || 'Update failed. Try again.');
+//         setSnackbarSeverity('error');
+//       }
+//     } catch (error) {
+//       setSnackbarMessage(error.message || 'Update failed. Try again.');
+//       setSnackbarSeverity('error');
+//     } finally {
+//       setSnackbarOpen(true);
+//       setUpdateLoading(false);
+//     }
+//   };
+
+//   const getCourierBalance = (userId) => {
+//     const wallet = allWallets?.find(
+//       (wallet) => String(wallet.userId) === String(userId) && wallet.userModel === "CourierCompany"
+//     );
+//     return wallet?.balance ?? 0;
+//   };
+
+//   const handlePageChange = (event, value) => {
+//     setCurrentPage(value);
+//   };
+
+//   const renderTable = () => {
+//     if (loading) return <LoaderContainer><CircularProgress /></LoaderContainer>;
+//     if (!Array.isArray(courierCompanies)) return <p>❌ Invalid data</p>;
+//     if (courierCompanies.length === 0) return <p>No courier companies found.</p>;
+
+//     const filteredCompanies = courierCompanies.filter((company) => {
+//       const search = searchTerm.toLowerCase();
+//       return (
+//         company.companyName?.toLowerCase().includes(search) ||
+//         company.name?.toLowerCase().includes(search) ||
+//         company.gstNo?.toLowerCase().includes(search) ||
+//         company.shippingPlan?.name?.toLowerCase().includes(search)
+//       );
+//     });
+
+//     const totalPages = Math.ceil(filteredCompanies.length / itemsPerPage);
+//     const paginatedCompanies = filteredCompanies.slice(
+//       (currentPage - 1) * itemsPerPage,
+//       currentPage * itemsPerPage
+//     );
+
+//     return (
+//       <>
+//         <TableWrapper>
+//           <Table>
+//             <thead>
+//               <tr>
+//                 <th>Company Name</th>
+//                 <th>Owner Name</th>
+//                 <th>GST No</th>
+//                 <th>Bank Details</th>
+//                 <th>Shipping Plan</th>
+//                 <th>Balance</th>
+//                 <th>Actions</th>
+//               </tr>
+//             </thead>
+//             <tbody>
+//               {paginatedCompanies.map((company) => (
+//                 <tr key={company._id}>
+//                   <td>{company.companyName}</td>
+//                   <td>{company.name}</td>
+//                   <td>{company.gstNo}</td>
+//                   <td>
+//                     {company.bankHolderName &&
+//                       company.bankName &&
+//                       company.accountNumber &&
+//                       company.ifscCode &&
+//                       company.cancelledChequeImage
+//                       ? '✅ Yes'
+//                       : '❌ No'}
+//                   </td>
+//                   <td>{company.shippingPlan?.name || "N/A"}</td>
+//                   <td>₹ {getCourierBalance(company._id)}</td>
+//                   <td>
+//                     <IconButton onClick={() => setViewCompany(company)}><VisibilityIcon color="primary" /></IconButton>
+//                     <IconButton onClick={() => handleEditClick(company)}><EditIcon color="secondary" /></IconButton>
+//                     <IconButton onClick={() => setConfirmDeleteId(company._id)}><DeleteIcon color="error" /></IconButton>
+//                   </td>
+//                 </tr>
+//               ))}
+//             </tbody>
+//           </Table>
+//         </TableWrapper>
+
+//         {totalPages > 1 && (
+//           <PaginationWrapper>
+//             <Pagination
+//               count={totalPages}
+//               page={currentPage}
+//               onChange={handlePageChange}
+//               color="primary"
+//               shape="rounded"
+//               size="medium"
+//             />
+//           </PaginationWrapper>
+//         )}
+//       </>
+//     );
+//   };
+
+//   return (
+//     <Wrapper>
+//      <Header>
+//   <LeftSection>
+//     <h2>CourierCompany</h2>
+//   </LeftSection>
+
+//   <CenterSection>
+//     <SearchWrapper>
+//       <SearchIconStyled />
+//       <SearchInput
+//         type="text"
+//         placeholder="Search by company, owner, GST, plan..."
+//         value={searchTerm}
+//         onChange={(e) => {
+//           setSearchTerm(e.target.value);
+//           setCurrentPage(1);
+//         }}
+//       />
+//     </SearchWrapper>
+//   </CenterSection>
+
+//   <RightSection>
+//     <AddButton onClick={() => navigate('/Admin/addcouriercompany')}>
+//       + Add Company
+//     </AddButton>
+//   </RightSection>
+// </Header>
+
+
+
+
+//       {renderTable()}
+
+//       {/* All dialogs remain unchanged and are already responsive due to MUI */}
+
+//       <Snackbar
+//         open={snackbarOpen}
+//         autoHideDuration={5000}
+//         onClose={handleSnackbarClose}
+//         anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+//       >
+//         <Alert
+//           onClose={handleSnackbarClose}
+//           severity={snackbarSeverity}
+//           sx={{ width: '100%', fontWeight: 500, fontSize: '1rem', borderRadius: '8px' }}
+//         >
+//           {snackbarMessage}
+//         </Alert>
+//       </Snackbar>
+//     </Wrapper>
+//   );
+// };
+
+// export default ShowCourierCompanies;
 
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -63,6 +361,7 @@ const ShowCourierCompanies = () => {
   const [snackbarOpen, setSnackbarOpen] = useState(false);
   const [snackbarMessage, setSnackbarMessage] = useState('');
   const [snackbarSeverity, setSnackbarSeverity] = useState('success');
+  const [currentPage, setCurrentPage] = useState(1);
 
   const handleSnackbarClose = () => setSnackbarOpen(false);
   const { allWallets } = useSelector(state => state.wallet);
@@ -183,80 +482,94 @@ const ShowCourierCompanies = () => {
     if (!Array.isArray(courierCompanies)) return <p>❌ Invalid data</p>;
     if (courierCompanies.length === 0) return <p>No courier companies found.</p>;
 
-    
+
 
     return (
-      <Table>
-        <thead>
-          <tr>
-            <th>Company Name</th>
-            <th>Owner Name</th>
-            <th>GST No</th>
-            <th>Bank Details</th>
-            <th>Shipping Plan</th>
-            <th>Balance</th>
+      <TableWrapper>
+        <Table>
+          <thead>
+            <tr>
+              <th>Company Name</th>
+              <th>Owner Name</th>
+              <th>GST No</th>
+              <th>Bank Details</th>
+              <th>Shipping Plan</th>
+              <th>Balance</th>
 
-            <th>Actions</th>
+              <th>Actions</th>
 
-          </tr>
-        </thead>
-        <tbody>
-          {courierCompanies
-  .filter((company) => {
-    const search = searchTerm.toLowerCase();
-    return (
-      company.companyName?.toLowerCase().includes(search) ||
-      company.name?.toLowerCase().includes(search) ||
-      company.gstNo?.toLowerCase().includes(search) ||
-      company.shippingPlan?.name?.toLowerCase().includes(search)
-    );
-  }).map((company) => (
-            <tr key={company._id}>
-              <td>{company.companyName}</td>
-              <td>{company.name}</td>
-              <td>{company.gstNo}</td>
-              <td>
-                {company.bankHolderName &&
-                  company.bankName &&
-                  company.accountNumber &&
-                  company.ifscCode &&
-                  company.cancelledChequeImage
-                  ? '✅ Yes'
-                  : '❌ No'}
-              </td>
-              <td>{company.shippingPlan?.name || "N/A"}</td>
-              <td>₹ {getCourierBalance(company._id)}</td>
-
-              <td>
-                <IconButton onClick={() => setViewCompany(company)}><VisibilityIcon color="primary" /></IconButton>
-                <IconButton onClick={() => handleEditClick(company)}><EditIcon color="secondary" /></IconButton>
-                <IconButton onClick={() => setConfirmDeleteId(company._id)}><DeleteIcon color="error" /></IconButton>
-              </td>
             </tr>
-          ))}
-        </tbody>
-      </Table>
+          </thead>
+          <tbody>
+            {courierCompanies
+              .filter((company) => {
+                const search = searchTerm.toLowerCase();
+                return (
+                  company.companyName?.toLowerCase().includes(search) ||
+                  company.name?.toLowerCase().includes(search) ||
+                  company.gstNo?.toLowerCase().includes(search) ||
+                  company.shippingPlan?.name?.toLowerCase().includes(search)
+                );
+              }).map((company) => (
+                <tr key={company._id}>
+                  <td>{company.companyName}</td>
+                  <td>{company.name}</td>
+                  <td>{company.gstNo}</td>
+                  <td>
+                    {company.bankHolderName &&
+                      company.bankName &&
+                      company.accountNumber &&
+                      company.ifscCode &&
+                      company.cancelledChequeImage
+                      ? '✅ Yes'
+                      : '❌ No'}
+                  </td>
+                  <td>{company.shippingPlan?.name || "N/A"}</td>
+                  <td>₹ {getCourierBalance(company._id)}</td>
+
+                  <td>
+                    <IconButton onClick={() => setViewCompany(company)}><VisibilityIcon color="primary" /></IconButton>
+                    <IconButton onClick={() => handleEditClick(company)}><EditIcon color="secondary" /></IconButton>
+                    <IconButton onClick={() => setConfirmDeleteId(company._id)}><DeleteIcon color="error" /></IconButton>
+                  </td>
+                </tr>
+              ))}
+          </tbody>
+        </Table>
+      </TableWrapper>
     );
   };
 
 
-  
+
   return (
     <Wrapper>
+
       <Header>
-        <h2>🚚 Courier Companies</h2>
+        <LeftSection>
+          <h2>CourierCompany</h2>
+        </LeftSection>
 
-      <SearchBarWrapper>
-  <SearchIconStyled />
-  <SearchInput
-    type="text"
-    placeholder="Search by company, owner, GST, plan..."
-    value={searchTerm}
-    onChange={(e) => setSearchTerm(e.target.value)}
-  />
-</SearchBarWrapper>
+        <CenterSection>
+          <SearchWrapper>
+            <SearchIconStyled />
+            <SearchInput
+              type="text"
+              placeholder="Search by company, owner, GST, plan..."
+              value={searchTerm}
+              onChange={(e) => {
+                setSearchTerm(e.target.value);
+                setCurrentPage(1);
+              }}
+            />
+          </SearchWrapper>
+        </CenterSection>
 
-        <AddButton onClick={() => navigate('/Admin/addcouriercompany')}>+ Add Courier Company</AddButton>
+        <RightSection>
+          <AddButton onClick={() => navigate('/Admin/addcouriercompany')}>
+            + Add Company
+          </AddButton>
+        </RightSection>
       </Header>
 
       {renderTable()}
@@ -448,7 +761,7 @@ const ShowCourierCompanies = () => {
                       <TextField
                         select
                         name={name}
-                        label={label}
+                        
                         value={editedValues[name] || ''}
                         onChange={handleChange}
                         fullWidth
@@ -574,7 +887,7 @@ const ShowCourierCompanies = () => {
 
 export default ShowCourierCompanies;
 
-// Styled Components
+// ✅ Responsive Styled Components
 const Wrapper = styled.div`
   padding: 2rem;
   max-width: 1500px;
@@ -583,16 +896,7 @@ const Wrapper = styled.div`
   min-height: 100vh;
 `;
 
-const Header = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 25px;
-  h2 {
-    font-weight: 600;
-    color: #343a40;
-  }
-`;
+
 
 const LoaderContainer = styled.div`
   display: flex;
@@ -600,17 +904,11 @@ const LoaderContainer = styled.div`
   margin-top: 50px;
 `;
 
-const AddButton = styled.button`
-  background-color: #339af0;
-  color: white;
-  border: none;
-  padding: 10px 20px;
-  font-weight: bold;
-  border-radius: 6px;
-  cursor: pointer;
-  &:hover {
-    background-color: #1c7ed6;
-  }
+
+
+const TableWrapper = styled.div`
+  overflow-x: auto;
+  width: 100%;
 `;
 
 const Table = styled.table`
@@ -620,16 +918,20 @@ const Table = styled.table`
   border-radius: 10px;
   overflow: hidden;
   box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+
   th, td {
     padding: 14px 20px;
     text-align: left;
     border-bottom: 1px solid #dee2e6;
     font-size: 14px;
+    white-space: nowrap;
   }
+
   th {
     background-color: #f1f3f5;
     font-weight: 600;
   }
+
   tr:hover {
     background-color: #f8f9fa;
   }
@@ -637,29 +939,108 @@ const Table = styled.table`
 
 const SearchBarWrapper = styled.div`
   position: relative;
-  margin-bottom: 20px;
   width: 100%;
   max-width: 400px;
 `;
 
+const PaginationWrapper = styled.div`
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+`;
+
+const Header = styled.div`
+  display: flex;
+  flex-wrap: wrap;      /* allow wrap when no space */
+  align-items: center;  /* vertically center on big screens */
+  justify-content: flex-start;
+  gap: 1rem;
+  margin-bottom: 25px;
+
+  @media (max-width: 768px) {
+    flex-direction: column;   /* stack vertically on small */
+    align-items: flex-start;  /* left align all items */
+  }
+`;
+
+const LeftSection = styled.div`
+  flex-shrink: 0;        /* prevent shrinking */
+
+
+`;
+
+const CenterSection = styled.div`
+  flex-grow: 1;
+  display: flex;               /* make it flex container */
+  justify-content: center;     /* center child horizontally */
+  min-width: 200px;
+
+  
+
+  @media (max-width: 768px) {
+    width: 100%;
+    justify-content: flex-start;  /* align left on small */
+  }
+`;
+
+const RightSection = styled.div`
+  flex-shrink: 0;        /* prevent shrinking */
+
+  @media (max-width: 768px) {
+    width: 100%;         /* full width on small */
+  }
+`;
+
+const SearchWrapper = styled.div`
+  width: 50%;                  /* half width on large screens */
+
+  @media (max-width: 768px) {
+    width: 100%;               /* full width on small */
+  }
+
+  position: relative;
+`;
+
+const SearchInput = styled.input`
+   width: 100%;
+  padding: 8px 12px 8px 36px;
+  font-size: 14px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  outline: none;
+  &:focus { border-color: #339af0; }
+
+  &:focus {
+    border-color: #339af0;
+    outline: none;
+  }
+`;
+
 const SearchIconStyled = styled(SearchIcon)`
   position: absolute;
+  left: 10px;
   top: 50%;
-  left: 12px;
   transform: translateY(-50%);
   color: #339af0;
   font-size: 20px;
 `;
 
-const SearchInput = styled.input`
-  width: 100%;
-  padding: 10px 12px 10px 38px;
-  border: 1px solid #ccc;
+const AddButton = styled.button`
+  background-color: #1976d2;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  font-weight: bold;
   border-radius: 6px;
-  font-size: 14px;
-  &:focus {
-    outline: none;
-    border-color: #339af0;
+  cursor: pointer;
+  white-space: nowrap;
+
+  &:hover {
+    background-color: #1c7ed6;
+  }
+
+  @media (max-width: 768px) {
+    width: 100%;       /* full width button on small */
   }
 `;
 

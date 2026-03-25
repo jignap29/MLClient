@@ -275,43 +275,72 @@ export default AddPlan;
 // Styled-components remain unchanged as in your version
 
 const StyledContainer = styled.div`
+  padding: 5rem;
+  background: #ffffff;
+  min-height: 100vh;
   display: flex;
   justify-content: center;
-  align-items: center;
-  padding: 2rem;
-  min-height: 100vh;
-  background: #ffffff;
+  align-items: flex-start;
+
+  @media (max-width: 768px) {
+    padding: 2rem 1rem;
+  }
 `;
 
 const StyledForm = styled.form`
-  background: #ffffff;
-  padding: 20px;
-  border-radius: 12px;
   width: 100%;
-  max-width: 1200px;
+  max-width: 900px;
+  background: #ffffff;
+  padding: 40px;
+  border-radius: 12px;
   display: flex;
   flex-direction: column;
-  margin-top: -80px;
+
+  @media (max-width: 768px) {
+    padding: 30px 20px;
+  }
+
+  @media (max-width: 480px) {
+    padding: 20px 15px;
+  }
 `;
 
 const Title = styled.h2`
   text-align: center;
-  margin-bottom: 20px;
+  margin-bottom: 30px;
+  margin-top:-40px;
   font-weight: 600;
   color: #343a40;
+  font-size: 2rem;
+
+  @media (max-width: 480px) {
+    font-size: 1.5rem;
+    margin-top:-20px;
+
+  }
+   
 `;
 
 const InputRow = styled.div`
   display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 15px;
+  gap: 20px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+  }
 `;
 
 const InputGroup = styled.div`
   flex: 1;
   display: flex;
   flex-direction: column;
+  min-width: 200px;
+
+  @media (max-width: 480px) {
+    min-width: 100%;
+  }
 `;
 
 const Label = styled.label`
@@ -323,10 +352,9 @@ const Label = styled.label`
 
 const StyledInput = styled.input`
   padding: 10px 12px;
-  border: 1px solid ${({ error }) => (error ? 'red' : '#495057')};
+  border: 1px solid ${({ error }) => (error ? 'red' : '#ced4da')};
   border-radius: 6px;
   font-size: 14px;
-  transition: border 0.3s ease;
 
   &:focus {
     border-color: ${({ error }) => (error ? 'red' : '#339af0')};
@@ -336,22 +364,26 @@ const StyledInput = styled.input`
 
 const ErrorMsg = styled.span`
   color: red;
-  font-size: 12px;
+  font-size: 13px;
   margin-top: 4px;
 `;
 
 const CheckboxRow = styled.div`
   display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 15px;
+  gap: 20px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+  }
 `;
 
 const CheckboxGroup = styled.div`
   flex: 1;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 `;
 
 const StyledCheckbox = styled.input`
@@ -360,7 +392,7 @@ const StyledCheckbox = styled.input`
 `;
 
 const StyledButton = styled.button`
-  margin-top: 20px;
+  margin-top: 30px;
   background: #339af0;
   color: white;
   font-weight: 600;
@@ -370,13 +402,18 @@ const StyledButton = styled.button`
   cursor: pointer;
   transition: background 0.3s ease;
 
-  &:hover {
+  &:hover:not(:disabled) {
     background: #1c7ed6;
   }
 
   &:disabled {
     background: #74c0fc;
     cursor: not-allowed;
+  }
+
+  @media (max-width: 480px) {
+    font-size: 16px;
+    padding: 14px;
   }
 `;
 

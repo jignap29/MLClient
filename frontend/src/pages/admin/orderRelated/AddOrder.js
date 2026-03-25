@@ -38,7 +38,7 @@ import MuiAlert from '@mui/material/Alert';
 const Wrapper = styled(Paper)`
   padding: 24px;
   max-width: 1300px;
-  margin: 30px auto;
+  margin: 10px auto;
   border-radius: 16px;
   background-color: #ffffff;
 `;
@@ -199,39 +199,39 @@ const AddOrder = () => {
   // };
 
 
-const handleConfirmOrder = () => {
-  const { companyName, rate } = selectedRateInfo;
-  const finalRate = parseFloat(rate);
-  
-  const orderData = {
-    ...formData,
-    selectedCourierCompany: companyName,
-    finalRate,
-    zone,
-    userId: selectedEntity?._id,
-    userType: orderType === 'customer' ? 'Customer' : 'CourierCompany',
+  const handleConfirmOrder = () => {
+    const { companyName, rate } = selectedRateInfo;
+    const finalRate = parseFloat(rate);
+
+    const orderData = {
+      ...formData,
+      selectedCourierCompany: companyName,
+      finalRate,
+      zone,
+      userId: selectedEntity?._id,
+      userType: orderType === 'customer' ? 'Customer' : 'CourierCompany',
+    };
+
+    dispatch(createOrder(orderData)).then((res) => {
+      if (res?.payload?.redirectToWallet) {
+        alert("Insufficient wallet balance. Please recharge your wallet.");
+        navigate("/Admin/wallet");
+        return;
+      }
+
+      if (res?.payload?.order?._id && selectedEntity?._id) {
+        const walletPayload = {
+          userId: selectedEntity._id,
+          userModel: orderType === "customer" ? "Customer" : "CourierCompany",
+          amount: finalRate,
+          description: `Order placed. Amount ₹${rate} debited from wallet.`,
+        };
+        dispatch(debitWallet(walletPayload));
+      }
+    });
+
+    setConfirmationDialog(false);
   };
-
-  dispatch(createOrder(orderData)).then((res) => {
-    if (res?.payload?.redirectToWallet) {
-      alert("Insufficient wallet balance. Please recharge your wallet.");
-      navigate("/Admin/wallet");
-      return;
-    }
-
-    if (res?.payload?.order?._id && selectedEntity?._id) {
-      const walletPayload = {
-        userId: selectedEntity._id,
-        userModel: orderType === "customer" ? "Customer" : "CourierCompany",
-        amount: finalRate,
-        description: `Order placed. Amount ₹${rate} debited from wallet.`,
-      };
-      dispatch(debitWallet(walletPayload));
-    }
-  });
-
-  setConfirmationDialog(false);
-};
 
 
   const handleCancelOrder = () => {
@@ -280,13 +280,14 @@ const handleConfirmOrder = () => {
 
       {/* Autocomplete for selecting customer or courier */}
       <FullWidthRow>
+        <Typography variant="subtitle2" sx={{ fontSize: '14px', fontWeight: '400', mb: 0.5 }} >Select Customer or Courier Company</Typography>
+
         <Autocomplete
           options={entities || []}
           getOptionLabel={(option) => option.label || ""}
           renderInput={(params) => (
             <TextField
               {...params}
-              label={`Select ${orderType === 'customer' ? 'Customer' : 'Courier Company'}`}
               fullWidth
             />
           )}
@@ -298,21 +299,26 @@ const handleConfirmOrder = () => {
       </FullWidthRow>
 
 
-      {/* Row 1 */}
+      {/* Row 1 */}          
       <Row>
         <FlexField>
+          <Typography variant="subtitle2" sx={{ fontSize: '14px', fontWeight: '400', mb: 0.5 }} >Pickup Pincode</Typography>
+
           <TextField
-            label="Pickup Pincode"
+
             name="pickupPincode"
             value={formData.pickupPincode}
             onChange={handleChange}
             size="small"
             fullWidth
+
           />
         </FlexField>
         <FlexField>
+          <Typography variant="subtitle2" sx={{ fontSize: '14px', fontWeight: '400', mb: 0.5 }} >Delivery Pincode</Typography>
+
           <TextField
-            label="Delivery Pincode"
+
             name="deliveryPincode"
             value={formData.deliveryPincode}
             onChange={handleChange}
@@ -322,11 +328,13 @@ const handleConfirmOrder = () => {
         </FlexField>
       </Row>
 
-      {/* Row 2 */}
+      {/* Row 2 */}       
       <Row>
         <FlexField>
+          <Typography variant="subtitle2" sx={{ fontSize: '14px', fontWeight: '400', mb: 0.5 }} >Weight (kg)</Typography>
+
           <TextField
-            label="Weight (kg)"
+
             name="weight"
             value={formData.weight}
             onChange={handleChange}
@@ -335,8 +343,10 @@ const handleConfirmOrder = () => {
           />
         </FlexField>
         <FlexField>
+          <Typography variant="subtitle2" sx={{ fontSize: '14px', fontWeight: '400', mb: 0.5 }} >Qty</Typography>
+
           <TextField
-            label="Qty"
+
             name="qty"
             value={formData.qty}
             onChange={handleChange}
@@ -345,8 +355,10 @@ const handleConfirmOrder = () => {
           />
         </FlexField>
         <FlexField>
+          <Typography variant="subtitle2" sx={{ fontSize: '14px', fontWeight: '400', mb: 0.5 }} >Length (cm)</Typography>
+
           <TextField
-            label="Length (cm)"
+
             name="length"
             value={formData.length}
             onChange={handleChange}
@@ -355,8 +367,10 @@ const handleConfirmOrder = () => {
           />
         </FlexField>
         <FlexField>
+          <Typography variant="subtitle2" sx={{ fontSize: '14px', fontWeight: '400', mb: 0.5 }} >Width (cm)</Typography>
+
           <TextField
-            label="Width (cm)"
+
             name="width"
             value={formData.width}
             onChange={handleChange}
@@ -365,8 +379,10 @@ const handleConfirmOrder = () => {
           />
         </FlexField>
         <FlexField>
+          <Typography variant="subtitle2" sx={{ fontSize: '14px', fontWeight: '400', mb: 0.5 }} >Height (cm)</Typography>
+
           <TextField
-            label="Height (cm)"
+
             name="height"
             value={formData.height}
             onChange={handleChange}
@@ -376,11 +392,12 @@ const handleConfirmOrder = () => {
         </FlexField>
       </Row>
 
-      {/* Row 3 */}
+      {/* Row 3 */}                
       <Row>
         <FlexField>
+          <Typography variant="subtitle2" sx={{ fontSize: '14px', fontWeight: '400', mb: 0.5 }} >Payment Mode</Typography>
           <TextField
-            label="Payment Mode"
+
             name="paymentMode"
             value={formData.paymentMode}
             onChange={handleChange}
@@ -389,8 +406,9 @@ const handleConfirmOrder = () => {
           />
         </FlexField>
         <FlexField>
+          <Typography variant="subtitle2" sx={{ fontSize: '14px', fontWeight: '400', mb: 0.5 }} >Invoice Value</Typography>
           <TextField
-            label="Invoice Value"
+
             name="invoiceValue"
             value={formData.invoiceValue}
             onChange={handleChange}
@@ -399,9 +417,10 @@ const handleConfirmOrder = () => {
           />
         </FlexField>
         <FlexField>
+          <Typography variant="subtitle2" sx={{ fontSize: '14px', fontWeight: '400', mb: 0.5 }} >Status</Typography>
           <TextField
             select
-            label="Status"
+
             name="status"
             value={formData.status}
             onChange={handleChange}
@@ -418,7 +437,7 @@ const handleConfirmOrder = () => {
         </FlexField>
       </Row>
 
-      {/* Checkboxes + Button */}
+      {/* Checkboxes + Button */}                   
       <FullWidthRow>
         <Row>
           <FormControlLabel
@@ -440,7 +459,7 @@ const handleConfirmOrder = () => {
         </Button>
       </FullWidthRow>
 
-      {/* Rates Display */}
+      {/* Rates Display */}               
       {showRates && rateSuccess && (
         <>
           <Typography variant="h6" mt={4}>Select Courier Company (Zone: {zone})</Typography>
@@ -518,7 +537,7 @@ const handleConfirmOrder = () => {
       </Dialog>
 
 
-      {/* Order Created Dialog */}
+      {/* Order Created Dialog */}              
       <Dialog open={orderSuccess} onClose={handleCloseDialog}>
         <DialogTitle>Order Created Successfully</DialogTitle>
         <DialogContent>
@@ -530,3 +549,7 @@ const handleConfirmOrder = () => {
 };
 
 export default AddOrder;
+
+
+
+
